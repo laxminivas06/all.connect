@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PatientAppLayout } from './components/patient/PatientAppLayout';
 
 // Public Pages
 import { LandingPage } from './pages/LandingPage';
@@ -33,7 +34,7 @@ import { DoctorDashboard } from './pages/doctor/DoctorDashboard';
 import { PharmacyDashboard } from './pages/pharmacy/PharmacyDashboard';
 import { SuperAdminRouter } from './pages/admin/SuperAdminRouter';
 
-// Role Protected Route Component
+// Role Protected Route Component for Hospital Admin, Clinic Admin, Doctor, Pharmacy, Super Admin (Strictly Desktop Website Layout)
 const ProtectedDashboardLayout = ({ requiredRole, children }) => {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -84,7 +85,7 @@ const ProtectedDashboardLayout = ({ requiredRole, children }) => {
   );
 };
 
-// Public Layout
+// Public Marketing & Generic Landing Layout
 const PublicLayout = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -105,62 +106,235 @@ const PublicLayout = ({ children }) => {
   );
 };
 
+// Landing page route helper: if patient is already logged in, seamlessly forward to mobile app dashboard
+const LandingPageRoute = () => {
+  const { user } = useAuth();
+  if (user?.role === 'patient') {
+    return <Navigate to="/dashboard/patient" replace />;
+  }
+  return (
+    <PublicLayout>
+      <LandingPage />
+    </PublicLayout>
+  );
+};
+
 export default function App() {
   return (
     <ErrorBoundary level="app" title="AllConnect Application Status">
       <AuthProvider>
         <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<PublicLayout><LandingPage /></PublicLayout>} />
-            <Route path="/book-opd" element={<PublicLayout><BookOpdPage /></PublicLayout>} />
-            <Route path="/doctors/:id" element={<PublicLayout><DoctorDetailPage /></PublicLayout>} />
-            {/* Dedicated Patient Module Routes */}
-            <Route path="/my-doctors" element={<PublicLayout><MyDoctorsPage /></PublicLayout>} />
-            <Route path="/my-appointments" element={<PublicLayout><MyAppointmentsPage /></PublicLayout>} />
-            <Route path="/appointments" element={<PublicLayout><MyAppointmentsPage /></PublicLayout>} />
-            <Route path="/prescriptions" element={<PublicLayout><PrescriptionsPage /></PublicLayout>} />
-            <Route path="/notifications" element={<PublicLayout><NotificationsPage /></PublicLayout>} />
-            <Route path="/settings" element={<PublicLayout><PatientSettingsPage /></PublicLayout>} />
-            <Route path="/profile" element={<PublicLayout><PatientPortalPage /></PublicLayout>} />
-            <Route path="/profile/*" element={<PublicLayout><PatientPortalPage /></PublicLayout>} />
-
-            {/* Dashboard Patient Route Mappings */}
-            <Route path="/dashboard/patient/doctors" element={<PublicLayout><MyDoctorsPage /></PublicLayout>} />
-            <Route path="/dashboard/patient/appointments" element={<PublicLayout><MyAppointmentsPage /></PublicLayout>} />
-            <Route path="/dashboard/patient/prescriptions" element={<PublicLayout><PrescriptionsPage /></PublicLayout>} />
-            <Route path="/dashboard/patient/notifications" element={<PublicLayout><NotificationsPage /></PublicLayout>} />
-            <Route path="/dashboard/patient/settings" element={<PublicLayout><PatientSettingsPage /></PublicLayout>} />
-            <Route path="/dashboard/patient/profile" element={<PublicLayout><PatientPortalPage /></PublicLayout>} />
+            {/* Landing & Authentication */}
+            <Route path="/" element={<LandingPageRoute />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/hospitals" element={<PublicLayout><HospitalsListPage /></PublicLayout>} />
-            <Route path="/hospitals/:id" element={<PublicLayout><HospitalDetailPage /></PublicLayout>} />
-            <Route path="/clinics" element={<PublicLayout><ClinicsListPage /></PublicLayout>} />
-            <Route path="/clinics/:id" element={<PublicLayout><ClinicDetailPage /></PublicLayout>} />
-            <Route path="/pharmacy-search" element={<PublicLayout><PharmacySearchPage /></PublicLayout>} />
-            <Route path="/offers" element={<PublicLayout><OffersPage /></PublicLayout>} />
-            <Route path="/verify-patient" element={<PublicLayout><VerifyPatientPage /></PublicLayout>} />
 
-            {/* Patient Consumer Portal (Simple, Modern, Public-Style Web Experience) */}
-            <Route
-              path="/dashboard/patient/*"
-              element={
-                <PublicLayout>
-                  <PatientPortalPage />
-                </PublicLayout>
-              }
-            />
+            {/* Patient Portal (Mobile App Experience Layout) */}
             <Route
               path="/dashboard/patient"
               element={
-                <PublicLayout>
+                <PatientAppLayout>
+                  <PatientDashboard />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/*"
+              element={
+                <PatientAppLayout>
+                  <PatientDashboard />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/doctors"
+              element={
+                <PatientAppLayout title="My Doctors">
+                  <MyDoctorsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/appointments"
+              element={
+                <PatientAppLayout title="My Appointments">
+                  <MyAppointmentsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/prescriptions"
+              element={
+                <PatientAppLayout title="Prescriptions">
+                  <PrescriptionsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/notifications"
+              element={
+                <PatientAppLayout title="Notifications">
+                  <NotificationsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/settings"
+              element={
+                <PatientAppLayout title="Settings">
+                  <PatientSettingsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/profile"
+              element={
+                <PatientAppLayout title="Health Profile">
                   <PatientPortalPage />
-                </PublicLayout>
+                </PatientAppLayout>
               }
             />
 
-            {/* Provider Administrative Dashboards */}
+            {/* Patient Dedicated Sub-Modules (Mobile App Layout) */}
+            <Route
+              path="/my-doctors"
+              element={
+                <PatientAppLayout title="My Doctors">
+                  <MyDoctorsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/my-appointments"
+              element={
+                <PatientAppLayout title="My Appointments">
+                  <MyAppointmentsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/appointments"
+              element={
+                <PatientAppLayout title="My Appointments">
+                  <MyAppointmentsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/prescriptions"
+              element={
+                <PatientAppLayout title="Prescriptions">
+                  <PrescriptionsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <PatientAppLayout title="Notifications">
+                  <NotificationsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <PatientAppLayout title="Settings">
+                  <PatientSettingsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <PatientAppLayout title="Health Profile">
+                  <PatientPortalPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/profile/*"
+              element={
+                <PatientAppLayout title="Health Profile">
+                  <PatientPortalPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/hospitals"
+              element={
+                <PatientAppLayout title="Hospitals">
+                  <HospitalsListPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/hospitals/:id"
+              element={
+                <PatientAppLayout title="Hospital Details">
+                  <HospitalDetailPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/clinics"
+              element={
+                <PatientAppLayout title="Clinics">
+                  <ClinicsListPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/clinics/:id"
+              element={
+                <PatientAppLayout title="Clinic Details">
+                  <ClinicDetailPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/book-opd"
+              element={
+                <PatientAppLayout title="Book OPD Slot">
+                  <BookOpdPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/doctors/:id"
+              element={
+                <PatientAppLayout title="Doctor Profile">
+                  <DoctorDetailPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/pharmacy-search"
+              element={
+                <PatientAppLayout title="Medicines & Quotes">
+                  <PharmacySearchPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/offers"
+              element={
+                <PatientAppLayout title="Health Packages">
+                  <OffersPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/verify-patient"
+              element={
+                <PatientAppLayout title="Verify Patient QR">
+                  <VerifyPatientPage />
+                </PatientAppLayout>
+              }
+            />
+
+            {/* Provider Administrative Dashboards (Strictly Professional Desktop Website Architecture) */}
             <Route
               path="/dashboard/hospital/*"
               element={

@@ -1,0 +1,42 @@
+{
+  "name": "All.Connect Healthcare",
+  "short_name": "All.Connect",
+  "description": "Centralized Multi-Hospital Federation & Patient EHR Mesh",
+  "start_url": "/dashboard/patient",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Appointments",
+      "short_name": "Appointments",
+      "description": "View and manage doctor appointments",
+      "url": "/my-appointments",
+      "icons": [{ "src": "/pwa-icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Find Hospitals",
+      "short_name": "Hospitals",
+      "description": "Explore registered hospitals and clinics",
+      "url": "/hospitals",
+      "icons": [{ "src": "/pwa-icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Digital Health ID",
+      "short_name": "Health ID",
+      "description": "Access Universal Health ID Pass",
+      "url": "/profile",
+      "icons": [{ "src": "/pwa-icon.svg", "sizes": "any" }]
+    }
+  ]
+}

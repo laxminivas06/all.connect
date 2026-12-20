@@ -1,0 +1,100 @@
+flowchart LR
+    %% Component-Level Architecture - Strictly Existing Implemented Modules
+
+    subgraph FE_Shell ["Frontend Core & Context"]
+        IndexHtml["index.html + public/sw.js<br/>+ manifest.webmanifest"]
+        MainJsx["src/main.jsx"]
+        AppJsx["src/App.jsx<br/>Routes & ProtectedDashboardLayout"]
+        ErrBound["components/ErrorBoundary.jsx<br/>app / page / modal / widget isolation"]
+        AuthCtx["context/AuthContext.jsx<br/>user, token, notifications, loginAs"]
+        ApiJs["services/api.js<br/>110+ REST wrapper methods"]
+    end
+
+    subgraph FE_Shared ["Shared UI & Utilities (frontend/src/components & utils)"]
+        Navbar["Navbar.jsx + Sidebar.jsx"]
+        PatientShell["patient/PatientAppLayout.jsx<br/>PatientAppHeader + PatientBottomNav"]
+        Modals["Booking / Consent / HealthIdCard /<br/>PrescriptionUpload / ProcedureEnquiry Modals"]
+        MediaCtrl["DocumentUploadControl.jsx<br/>LogoUploadControl.jsx<br/>RegistrationDocumentsSection.jsx"]
+        LocPicker["InteractiveLocationPicker.jsx<br/>Leaflet 1.9.4 + OSM + Nominatim"]
+        SymMap["utils/symptomMapper.js<br/>SYMPTOM_SPECIALITY_MAP"]
+    end
+
+    subgraph FE_Pages ["Role-Based Page Modules (67 files in src/pages/)"]
+        PubPages["Public: LandingPage, LoginPage, RegisterPage,<br/>HospitalsListPage, ClinicsListPage, BookOpdPage,<br/>DoctorDetailPage, PharmacySearchPage, OffersPage"]
+        PatPages["Patient (8): PatientDashboard, PatientPortalPage,<br/>MyAppointmentsPage, MyDoctorsPage, PrescriptionsPage,<br/>NotificationsPage, PatientSettingsPage, VerifyPatientPage"]
+        OrgPages["Hospital/Clinic Unified (12): OrganisationDashboard<br/>(+ Overview, Appointments, Doctors, Patients, Billing,<br/>Services, Promotions, ProfileDocuments, Subscription, Settings)"]
+        DocPages["Doctor (8 active + 3 orphan): DoctorDashboard<br/>(+ Overview, Appointments, Patients, Prescriptions,<br/>Availability, Leave, Notifications, Profile)"]
+        PharmPages["Pharmacy (1): PharmacyDashboard"]
+        AdminPages["Super Admin (15 active + 6 orphan): SuperAdminRouter<br/>(+ Overview, UnifiedOrgRegister, Hospitals, Clinics,<br/>Patients, Pharmacies, Subscriptions, Promotions,<br/>BillingRevenue, DataManagement, AdminSettings)"]
+    end
+
+    subgraph BE_Core ["Backend Core (backend/)"]
+        ConfigPy["config.py<br/>BASE_DIR, DATABASE_DIR, UPLOADS_DIR,<br/>SECRET_KEY, HS256, 24h TTL"]
+        MainPy["main.py<br/>FastAPI app, CORS, StaticFiles,<br/>SPA fallback, startup seed"]
+        SchemasPy["models/schemas.py<br/>17 Pydantic v2 BaseModels"]
+        AuthUtils["services/auth_utils.py<br/>PBKDF2-HMAC, PyJWT/HMAC fallback,<br/>get_current_user_payload"]
+        BackupSvc["services/backup_service.py<br/>SHA-256 manifest, restore, 7d purge"]
+    end
+
+    subgraph BE_Routes ["Backend API Routers (backend/routes/ - 15 Modules)"]
+        R_Auth["auth.py (6)"]
+        R_Pat["patients.py (9)"]
+        R_Hosp["hospitals.py (6)"]
+        R_Clin["clinics.py (5)"]
+        R_Doc["doctors.py (14)"]
+        R_Appt["appointments.py (9)"]
+        R_Rx["prescriptions.py (5)"]
+        R_Pharm["pharmacies.py (3)"]
+        R_Ord["orders.py (4)"]
+        R_Off["offers.py (7)"]
+        R_Sub["subscriptions.py (5)"]
+        R_Notif["notifications.py (5)"]
+        R_Svc["services.py (4)"]
+        R_Adm["admin.py (43, 1 dup route)"]
+        R_DM["data_management.py (12)"]
+    end
+
+    subgraph BE_Data ["Persistence (backend/database/)"]
+        DbPy["db.py<br/>load_table, save_table, find_all,<br/>find_one, find_by_id, insert, update, delete"]
+        SeedPy["seed.py<br/>Initial Hyderabad Demo Dataset"]
+        JsonFiles["18 JSON Tables (*.json)"]
+    end
+
+    IndexHtml --> MainJsx --> AppJsx
+    AppJsx --> ErrBound
+    AppJsx --> AuthCtx
+    AppJsx --> Navbar
+    AppJsx --> PatientShell
+    AppJsx --> PubPages
+    AppJsx --> PatPages
+    AppJsx --> OrgPages
+    AppJsx --> DocPages
+    AppJsx --> PharmPages
+    AppJsx --> AdminPages
+
+    PubPages --> Modals
+    PatPages --> Modals
+    OrgPages --> MediaCtrl
+    AdminPages --> MediaCtrl
+    OrgPages --> LocPicker
+    AdminPages --> LocPicker
+    PubPages --> SymMap
+    AuthCtx --> ApiJs
+    Modals --> ApiJs
+    PubPages --> ApiJs
+    PatPages --> ApiJs
+    OrgPages --> ApiJs
+    DocPages --> ApiJs
+    PharmPages --> ApiJs
+    AdminPages --> ApiJs
+
+    ApiJs -->|"REST /api/*"| MainPy
+    MainPy --> ConfigPy
+    MainPy --> R_Auth & R_Pat & R_Hosp & R_Clin & R_Doc & R_Appt & R_Rx & R_Pharm & R_Ord & R_Off & R_Sub & R_Notif & R_Svc & R_Adm & R_DM
+    R_Auth & R_Pat & R_Hosp & R_Clin & R_Doc & R_Appt & R_Rx & R_Pharm & R_Ord & R_Off & R_Sub & R_Notif & R_Svc & R_Adm & R_DM --> AuthUtils
+    R_Auth & R_Pat & R_Appt & R_Rx & R_Ord & R_Off & R_Sub & R_Adm --> SchemasPy
+    R_Auth & R_Pat & R_Hosp & R_Clin & R_Doc & R_Appt & R_Rx & R_Pharm & R_Ord & R_Off & R_Sub & R_Notif & R_Svc & R_Adm & R_DM --> DbPy
+    R_DM --> BackupSvc
+    BackupSvc --> JsonFiles
+    DbPy --> JsonFiles
+    MainPy --> SeedPy --> JsonFiles

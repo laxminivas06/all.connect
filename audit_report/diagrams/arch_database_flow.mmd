@@ -1,0 +1,56 @@
+flowchart TD
+    %% Database & File Persistence Flow - Existing Components Only
+
+    subgraph Callers ["Backend Consumers"]
+        SeedStartup["main.py Startup<br/>seed_database(force=False)"]
+        Routers["15 Route Modules<br/>(routes/*.py)"]
+        AuditHelper["log_audit_event()<br/>(routes/admin.py)"]
+        BackupApi["data_management.py<br/>Backup / Restore / Cleanup"]
+    end
+
+    subgraph RepoLayer ["JSON Repository Layer (backend/database/db.py)"]
+        LockMgr["_get_lock(table_name)<br/>Per-Table threading.Lock Registry"]
+        LoadFn["load_table(table_name)<br/>Acquire Lock -> Read UTF-8 JSON -> Release"]
+        SaveFn["save_table(table_name, data)<br/>Acquire Lock -> Write *.tmp -> os.replace -> Release"]
+        QueryOps["find_all() / find_one() / find_by_id()<br/>Full Table Scan in Python Memory"]
+        MutateOps["insert() / update() / delete()<br/>load_table() -> Python Mutate -> save_table()<br/>(Gap: Lock Released Between Read & Write)"]
+    end
+
+    subgraph BackupEngine ["Backup & Recovery Engine (services/backup_service.py)"]
+        CreateBkp["create_database_backup()<br/>shutil.copy2 *.json + SHA-256 manifest.json"]
+        VerifyBkp["verify_backup_integrity()<br/>Recompute SHA-256 & Parse JSON"]
+        RestoreBkp["restore_database_backup()<br/>1. Verify -> 2. Safety Snapshot -> 3. Copy *.json"]
+        Retention["enforce_rolling_retention(7 days)<br/>Purge Old Folders (Keep >=1)"]
+    end
+
+    subgraph DiskStore ["Physical Disk Storage (backend/)"]
+        Tables[("18 JSON Tables<br/>backend/database/*.json<br/>users, patients, hospitals, clinics,<br/>doctors, appointments, prescriptions,<br/>medical_records, pharmacies, orders,<br/>sample_medicines, offers, plans,<br/>subscriptions, notifications, services,<br/>enquiries, audit_logs")]
+        Backups[("backend/backups/<br/>21 Timestamped Snapshot Folders")]
+        Uploads[("backend/uploads/<br/>prescriptions, reports,<br/>organization_logos, advertisements")]
+        SecureVault[("backend/secure_documents/<br/>82 Accreditation PDFs/Images")]
+    end
+
+    SeedStartup -->|"Checks table emptiness"| QueryOps
+    SeedStartup -->|"Writes initial seed"| SaveFn
+    Routers --> QueryOps
+    Routers --> MutateOps
+    AuditHelper -->|"insert('audit_logs')"| MutateOps
+    Routers -->|"Upload logos / general files"| Uploads
+    Routers -->|"Magic-byte verified uploads"| SecureVault
+
+    QueryOps --> LoadFn
+    MutateOps --> LoadFn
+    MutateOps --> SaveFn
+    LoadFn --> LockMgr
+    SaveFn --> LockMgr
+    LockMgr <-->|"Atomic *.tmp -> os.replace"| Tables
+
+    BackupApi --> CreateBkp
+    BackupApi --> VerifyBkp
+    BackupApi --> RestoreBkp
+    CreateBkp -->|"Reads"| Tables
+    CreateBkp -->|"Writes snapshot + manifest"| Backups
+    CreateBkp --> Retention --> Backups
+    RestoreBkp --> VerifyBkp
+    RestoreBkp --> CreateBkp
+    RestoreBkp -->|"Overwrites *.json"| Tables

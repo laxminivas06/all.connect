@@ -8333,5 +8333,16 @@
     "severity": "info",
     "ip_address": "127.0.0.1",
     "detail": "User patient (patient) logged in successfully"
+  },
+  {
+    "id": "aud-1797787628-759",
+    "timestamp": "2026-12-20 22:57:08",
+    "actor": "patient",
+    "action": "LOGIN_SUCCESS",
+    "target": "usr-patient-01",
+    "category": "Authentication",
+    "severity": "info",
+    "ip_address": "127.0.0.1",
+    "detail": "User patient (patient) logged in successfully"
   }
 ]

@@ -31,6 +31,7 @@ class OrgRegisterRequest(BaseModel):
     pincode: str
     departments: List[str]
     password: str
+    subscription_plan: Optional[str] = "starter"
 
 # APPOINTMENT
 class AppointmentPricingQuoteRequest(BaseModel):

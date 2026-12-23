@@ -80,7 +80,7 @@ export const HealthIdCardModal = ({ isOpen, onClose, patient }) => {
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Shield className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-black uppercase tracking-wider text-slate-200">Universal Health ID Card</span>
+            <span className="text-xs font-black uppercase tracking-wider text-slate-200">All.Connect Patient ID Card</span>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
             <X className="w-5 h-5" />
@@ -119,7 +119,7 @@ export const HealthIdCardModal = ({ isOpen, onClose, patient }) => {
                 </div>
                 <div>
                   <h4 className="font-black text-sm tracking-tight text-white leading-tight">All.Connect</h4>
-                  <p className="text-[10px] text-blue-300 font-medium">Universal Health ID • Hyderabad EHR Mesh</p>
+                  <p className="text-[10px] text-blue-300 font-medium">All.Connect Patient Identification</p>
                 </div>
               </div>
               <span className="text-[9px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold border border-emerald-500/30 tracking-wider">
@@ -142,10 +142,10 @@ export const HealthIdCardModal = ({ isOpen, onClose, patient }) => {
                 
                 <div>
                   <span className="text-[9px] text-blue-300 uppercase tracking-wider block font-bold">
-                    Universal Health ID
+                    All.Connect Patient ID
                   </span>
                   <p className="font-mono text-sm font-black text-amber-300 tracking-wider">
-                    {patient.health_id}
+                    {patient.patient_id || patient.id}
                   </p>
                 </div>
               </div>

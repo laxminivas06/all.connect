@@ -4,51 +4,40 @@ import { Pagination } from '../../components/Pagination';
 import {
   Users,
   Search,
-  MapPin,
   Calendar,
   Phone,
-  FileText,
   ShieldCheck,
-  CheckCircle2,
-  Clock,
   UserCheck,
-  Filter,
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   Eye,
   RefreshCw,
-  AlertCircle,
-  FileSpreadsheet,
-  Download,
-  Activity,
-  HeartPulse,
-  Pill
+  User,
+  Clock
 } from 'lucide-react';
 import { api } from '../../services/api';
 
 export const PatientsTab = ({ orgType = 'hospital', data }) => {
-  const isHospital = orgType === 'hospital';
-  const appointments = data?.recent_appointments || [];
+  const appointments = data?.recent_appointments || data?.appointments || [];
+  const doctors = data?.doctors || [];
+  const orgName = data?.hospital?.name || data?.clinic?.name || (orgType === 'hospital' ? 'Hospital' : 'Clinic');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const patientIdFromUrl = searchParams.get('patient_id');
 
-  // State
+  // Search, Filters & Sort
   const [searchTerm, setSearchTerm] = useState('');
-  const [genderFilter, setGenderFilter] = useState('All');
+  const [regDateFilter, setRegDateFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [sortBy, setSortBy] = useState('date-desc'); // date-desc, date-asc, name-asc, name-desc, age-asc, age-desc
+  const [doctorFilter, setDoctorFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('date-desc'); // date-desc, date-asc, name-asc, name-desc
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Selected Patient for More Info View (persisted via searchParams)
+  // Selected Patient for Patient Details View (persisted via searchParams)
   const [selectedPatientId, setSelectedPatientId] = useState(patientIdFromUrl || null);
   const [patientDetails, setPatientDetails] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
-  const [detailsError, setDetailsError] = useState(null);
 
-  // Sync patientIdFromUrl on navigation / browser back-forward / reload
   useEffect(() => {
     if (patientIdFromUrl && patientIdFromUrl !== selectedPatientId) {
       setSelectedPatientId(patientIdFromUrl);
@@ -75,38 +64,38 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
     });
   };
 
-  // Derive unique patient records treated at this organization from actual appointments
+  // Derive unique patient booking records at this organization from actual appointments
   const patientsList = useMemo(() => {
     const patientMap = new Map();
 
     appointments.forEach((appt, idx) => {
-      const pId = appt.patient_id || appt.patient_health_id || `PAT-2026-${String(idx + 1).padStart(6, '0')}`;
+      const pId = appt.patient_id || `AC-PAT-${String(idx + 1).padStart(6, '0')}`;
+      const apptDate = appt.appointment_date || '';
       if (!patientMap.has(pId)) {
         patientMap.set(pId, {
           patient_id: pId,
           name: appt.patient_name || 'Patient',
-          health_id: appt.patient_health_id || `HC-2026-${pId.slice(-6)}`,
-          phone: appt.patient_mobile || appt.patient_phone || '+91 98480 12345',
-          email: appt.patient_email || `${pId.toLowerCase()}@health.allconnect.in`,
-          gender: appt.patient_gender || (idx % 2 === 0 ? 'Male' : 'Female'),
-          age: appt.patient_age || (28 + (idx % 40)),
-          registration_date: appt.appointment_date || '2026-01-15',
-          last_visit: appt.appointment_date,
+          profile_photo_url: appt.patient_photo_url || '',
+          phone: appt.patient_mobile || appt.patient_phone || '',
+          email: appt.patient_email || '',
+          gender: appt.patient_gender || '',
+          age: appt.patient_age || null,
+          dob: appt.patient_dob || '',
+          registration_date: apptDate || (appt.created_at ? appt.created_at.split('T')[0] : '2026-01-15'),
+          last_visit: apptDate,
           appointment_status: appt.status || 'Confirmed',
-          doctor_name: appt.doctor_name,
-          department: appt.department,
-          chief_complaint: appt.chief_complaint || 'Outpatient Consultation',
+          doctor_names: appt.doctor_name ? [appt.doctor_name] : [],
           total_visits: 1
         });
       } else {
         const existing = patientMap.get(pId);
         existing.total_visits += 1;
-        if (new Date(appt.appointment_date) >= new Date(existing.last_visit)) {
-          existing.last_visit = appt.appointment_date;
-          existing.appointment_status = appt.status;
-          existing.doctor_name = appt.doctor_name;
-          existing.department = appt.department;
-          existing.chief_complaint = appt.chief_complaint || existing.chief_complaint;
+        if (appt.doctor_name && !existing.doctor_names.includes(appt.doctor_name)) {
+          existing.doctor_names.push(appt.doctor_name);
+        }
+        if (apptDate && (!existing.last_visit || new Date(apptDate) >= new Date(existing.last_visit))) {
+          existing.last_visit = apptDate;
+          existing.appointment_status = appt.status || existing.appointment_status;
         }
       }
     });
@@ -114,7 +103,7 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
     return Array.from(patientMap.values());
   }, [appointments]);
 
-  // Load detailed patient profile when More Info is clicked
+  // Load detailed patient profile when View Details is clicked
   useEffect(() => {
     if (!selectedPatientId) {
       setPatientDetails(null);
@@ -124,19 +113,15 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
     let isMounted = true;
     const fetchPatientDossier = async () => {
       setDetailsLoading(true);
-      setDetailsError(null);
       try {
         const res = await api.getPatientProfile(selectedPatientId);
         if (isMounted) setPatientDetails(res);
-      } catch (err) {
+      } catch {
         if (isMounted) {
-          // Fallback to local appointment history if remote patient search lacks consent or is isolated
           const localRecord = patientsList.find(p => p.patient_id === selectedPatientId);
           setPatientDetails({
-            patient: localRecord || { patient_id: selectedPatientId, name: 'Patient Record' },
-            appointments: appointments.filter(a => (a.patient_id === selectedPatientId || a.patient_health_id === selectedPatientId)),
-            prescriptions: [],
-            medical_records: []
+            ...(localRecord || { patient_id: selectedPatientId, full_name: 'Patient Record' }),
+            appointment_history: appointments.filter(a => a.patient_id === selectedPatientId)
           });
         }
       } finally {
@@ -150,34 +135,31 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
 
   // Filtering & Sorting
   const filteredAndSortedPatients = useMemo(() => {
-    let result = patientsList.filter(p => {
-      const q = searchTerm.toLowerCase().trim();
+    const q = searchTerm.toLowerCase().trim();
+    const result = patientsList.filter(p => {
       const matchSearch = !q ||
         p.name.toLowerCase().includes(q) ||
         p.patient_id.toLowerCase().includes(q) ||
-        p.health_id.toLowerCase().includes(q) ||
-        p.phone.includes(q);
+        String(p.phone || '').toLowerCase().includes(q);
 
-      const matchGender = genderFilter === 'All' || p.gender === genderFilter;
+      const matchRegDate = !regDateFilter || p.registration_date === regDateFilter;
       const matchStatus = statusFilter === 'All' || p.appointment_status === statusFilter;
+      const matchDoctor = doctorFilter === 'All' || p.doctor_names.includes(doctorFilter);
 
-      return matchSearch && matchGender && matchStatus;
+      return matchSearch && matchRegDate && matchStatus && matchDoctor;
     });
 
-    // Sorting
     result.sort((a, b) => {
       if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
       if (sortBy === 'name-desc') return b.name.localeCompare(a.name);
-      if (sortBy === 'age-asc') return a.age - b.age;
-      if (sortBy === 'age-desc') return b.age - a.age;
-      if (sortBy === 'date-asc') return new Date(a.registration_date) - new Date(b.registration_date);
-      return new Date(b.registration_date) - new Date(a.registration_date);
+      if (sortBy === 'date-asc') return new Date(a.last_visit || a.registration_date) - new Date(b.last_visit || b.registration_date);
+      return new Date(b.last_visit || b.registration_date) - new Date(a.last_visit || a.registration_date);
     });
 
     return result;
-  }, [patientsList, searchTerm, genderFilter, statusFilter, sortBy]);
+  }, [patientsList, searchTerm, regDateFilter, statusFilter, doctorFilter, sortBy]);
 
-  // Pagination calculation
+  // Pagination
   const totalItems = filteredAndSortedPatients.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
   const paginatedPatients = useMemo(() => {
@@ -185,152 +167,185 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
     return filteredAndSortedPatients.slice(startIndex, startIndex + pageSize);
   }, [filteredAndSortedPatients, currentPage, pageSize]);
 
-  // Reset page when search or filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, genderFilter, statusFilter, sortBy]);
+  }, [searchTerm, regDateFilter, statusFilter, doctorFilter, sortBy]);
+
+  const getInitials = (name) =>
+    (name || 'PT')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(s => s[0]?.toUpperCase())
+      .join('') || 'PT';
 
   // -------------------------------------------------------------
-  // VIEW: DEDICATED PATIENT DETAILS PAGE (MORE INFO)
+  // VIEW: SEPARATE 4-SECTION PATIENT DETAILS PAGE
   // -------------------------------------------------------------
   if (selectedPatientId) {
     const localFallback = patientsList.find(p => p.patient_id === selectedPatientId) || {};
-    const pat = patientDetails?.patient || localFallback;
-    const patAppts = (patientDetails?.appointments && patientDetails.appointments.length > 0)
-      ? patientDetails.appointments
-      : appointments.filter(a => (a.patient_id === selectedPatientId || a.patient_health_id === selectedPatientId));
-    const patRx = patientDetails?.prescriptions || [];
-    const patRecords = patientDetails?.medical_records || [];
+    const pat = patientDetails || localFallback;
+    const patName = pat.full_name || pat.name || localFallback.name || 'Patient';
+    const patAppts = (patientDetails?.appointment_history && patientDetails.appointment_history.length > 0)
+      ? patientDetails.appointment_history
+      : appointments.filter(a => a.patient_id === selectedPatientId);
+
+    const upcomingCount = patAppts.filter(a => ['Confirmed', 'Checked In', 'Waiting', 'In Consultation'].includes(a.status)).length;
+    const completedCount = patAppts.filter(a => a.status === 'Completed').length;
+    const cancelledCount = patAppts.filter(a => a.status === 'Cancelled').length;
+    const pendingCount = patAppts.filter(a => a.status === 'Pending').length;
 
     return (
       <div className="space-y-6 animate-in fade-in">
         {/* Top Navigation Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={handleBackToList}
-              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5 text-xs font-bold"
+              className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5 text-xs font-bold shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to Patients Table</span>
+              <span>Back to Directory</span>
             </button>
-            <div className="h-6 w-px bg-slate-200" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                  {pat.full_name || pat.name || 'Patient Clinical Dossier'}
-                </h2>
+            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg font-black text-slate-900 tracking-tight truncate">{patName}</h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200">
                   {pat.patient_id || selectedPatientId}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium">
-                Universal Health ID: <span className="font-mono font-bold text-teal-700">{pat.health_id || 'HC-2026-ABDM'}</span>
-              </p>
+              <p className="text-xs text-slate-500">Patient Booking &amp; Account Profile</p>
             </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => window.print()}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5 text-blue-600" />
-              <span>Print Dossier</span>
-            </button>
           </div>
         </div>
 
         {detailsLoading ? (
           <div className="p-12 text-center text-slate-500 space-y-2 bg-white rounded-3xl border border-slate-200/90">
             <RefreshCw className="w-6 h-6 animate-spin text-blue-600 mx-auto" />
-            <p className="text-xs font-semibold">Loading Authorized Patient Clinical Records...</p>
+            <p className="text-xs font-semibold">Loading patient details...</p>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Section A: Patient Identity & Profile Information */}
+            {/* A. Basic Information */}
             <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
               <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-blue-600" />
-                <span>Patient Profile & Emergency Contacts</span>
+                <User className="w-4 h-4 text-blue-600" />
+                <span>A. Basic Information</span>
               </h3>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 font-semibold block text-[11px]">Age & Gender</span>
-                  <span className="font-bold text-slate-900 text-sm mt-0.5 block">{pat.age || 32} Yrs • {pat.gender || 'Not specified'}</span>
-                  <span className="text-[10px] text-slate-400">DOB: {pat.dob || '1994-05-12'}</span>
-                </div>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                {pat.profile_photo_url ? (
+                  <img
+                    src={pat.profile_photo_url}
+                    alt={patName}
+                    className="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-teal-500 text-white font-black text-xl flex items-center justify-center shrink-0">
+                    {getInitials(patName)}
+                  </div>
+                )}
 
-                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 font-semibold block text-[11px]">Contact Phone</span>
-                  <span className="font-bold text-slate-900 text-sm mt-0.5 block">{pat.phone || '+91 98480 12345'}</span>
-                  <span className="text-[10px] text-slate-400">Primary Mobile</span>
-                </div>
-
-                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 font-semibold block text-[11px]">Email Address</span>
-                  <span className="font-bold text-slate-900 text-sm mt-0.5 block truncate">{pat.email || 'patient@allconnect.org'}</span>
-                  <span className="text-[10px] text-slate-400">Verified Patient ID</span>
-                </div>
-
-                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 font-semibold block text-[11px]">Blood Group</span>
-                  <span className="font-black text-rose-700 text-sm mt-0.5 block">{pat.blood_group || 'O+'}</span>
-                  <span className="text-[10px] text-slate-400">Emergency Match</span>
-                </div>
-              </div>
-
-              {/* Chronic conditions & Allergies if recorded */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-1">
-                <div className="p-3.5 bg-amber-50/60 rounded-2xl border border-amber-100 space-y-1">
-                  <span className="text-[10px] font-black uppercase text-amber-800 tracking-wider block">Recorded Allergies</span>
-                  <p className="font-semibold text-amber-900">
-                    {Array.isArray(pat.allergies) && pat.allergies.length > 0 ? pat.allergies.join(', ') : 'No known drug allergies reported'}
-                  </p>
-                </div>
-                <div className="p-3.5 bg-blue-50/60 rounded-2xl border border-blue-100 space-y-1">
-                  <span className="text-[10px] font-black uppercase text-blue-800 tracking-wider block">Chronic Conditions</span>
-                  <p className="font-semibold text-blue-900">
-                    {Array.isArray(pat.chronic_conditions) && pat.chronic_conditions.length > 0 ? pat.chronic_conditions.join(', ') : 'None recorded in outpatient profile'}
-                  </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 text-xs">
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Patient ID</span>
+                    <span className="font-mono font-bold text-blue-700 text-sm">{pat.patient_id || selectedPatientId}</span>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Full Name</span>
+                    <span className="font-bold text-slate-900 text-sm">{patName}</span>
+                  </div>
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                    <span className="text-slate-400 font-semibold block text-[10px] uppercase">Phone Number</span>
+                    <span className="font-bold text-slate-900 text-sm">{pat.phone || pat.mobile || 'Not provided'}</span>
+                  </div>
+                  {pat.email && (
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                      <span className="text-slate-400 font-semibold block text-[10px] uppercase">Email Address</span>
+                      <span className="font-bold text-slate-900 truncate block">{pat.email}</span>
+                    </div>
+                  )}
+                  {(pat.dob || pat.age) && (
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                      <span className="text-slate-400 font-semibold block text-[10px] uppercase">Date of Birth / Age</span>
+                      <span className="font-bold text-slate-900">{pat.dob || `${pat.age} Years`}</span>
+                    </div>
+                  )}
+                  {pat.gender && (
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                      <span className="text-slate-400 font-semibold block text-[10px] uppercase">Gender</span>
+                      <span className="font-bold text-slate-900">{pat.gender}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Section B: Outpatient Consultation History */}
+            {/* B. Appointment Overview */}
+            <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
+              <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-indigo-600" />
+                <span>B. Appointment Overview</span>
+              </h3>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <span className="text-[10px] font-bold uppercase text-slate-500 block">Total</span>
+                  <span className="text-xl font-black text-slate-900">{patAppts.length}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200/80">
+                  <span className="text-[10px] font-bold uppercase text-blue-700 block">Upcoming</span>
+                  <span className="text-xl font-black text-blue-800">{upcomingCount}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                  <span className="text-[10px] font-bold uppercase text-emerald-700 block">Completed</span>
+                  <span className="text-xl font-black text-emerald-800">{completedCount}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                  <span className="text-[10px] font-bold uppercase text-amber-700 block">Pending</span>
+                  <span className="text-xl font-black text-amber-800">{pendingCount}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+                  <span className="text-[10px] font-bold uppercase text-rose-700 block">Cancelled</span>
+                  <span className="text-xl font-black text-rose-800">{cancelledCount}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* C. Appointment History */}
             <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-blue-600" />
-                  <span>Outpatient Visit History ({patAppts.length})</span>
+                  <span>C. Appointment History ({patAppts.length})</span>
                 </h3>
-                <span className="text-xs text-slate-400">Treated at this facility</span>
+                <span className="text-xs text-slate-400">Scoped to {orgName}</span>
               </div>
 
               {patAppts.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-6">No previous outpatient appointments recorded.</p>
+                <p className="text-xs text-slate-400 text-center py-6">No appointments recorded for this patient.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
-                        <th className="py-2.5 px-3">Date & Time</th>
-                        <th className="py-2.5 px-3">Attending Doctor</th>
-                        <th className="py-2.5 px-3">Speciality / Dept</th>
-                        <th className="py-2.5 px-3">Chief Complaint</th>
-                        <th className="py-2.5 px-3">Mode</th>
-                        <th className="py-2.5 px-3 text-right">Status</th>
+                        <th className="py-2.5 px-3">Appointment ID</th>
+                        <th className="py-2.5 px-3">Doctor Name</th>
+                        <th className="py-2.5 px-3">Facility</th>
+                        <th className="py-2.5 px-3">Date</th>
+                        <th className="py-2.5 px-3">Time</th>
+                        <th className="py-2.5 px-3 text-right">Booking Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {patAppts.map((a, i) => (
                         <tr key={a.id || a.appointment_id || i} className="hover:bg-slate-50/70 transition">
-                          <td className="py-2.5 px-3 font-semibold text-slate-800">{a.appointment_date} {a.appointment_time}</td>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">{a.doctor_name || 'Attending Physician'}</td>
-                          <td className="py-2.5 px-3 text-blue-700 font-medium">{a.department || a.specialization || 'OPD'}</td>
-                          <td className="py-2.5 px-3 text-slate-600 italic">"{a.chief_complaint || 'General Review'}"</td>
-                          <td className="py-2.5 px-3 text-slate-500">{a.appointment_type || 'In-Person'}</td>
+                          <td className="py-2.5 px-3 font-mono font-bold text-blue-700">{a.appointment_id || a.id}</td>
+                          <td className="py-2.5 px-3 font-bold text-slate-900">{a.doctor_name || 'Assigned Doctor'}</td>
+                          <td className="py-2.5 px-3 text-slate-600">{a.organization_name || orgName}</td>
+                          <td className="py-2.5 px-3 font-semibold text-slate-800">{a.appointment_date}</td>
+                          <td className="py-2.5 px-3 text-slate-600">{a.appointment_time}</td>
                           <td className="py-2.5 px-3 text-right">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
                               {a.status || 'Confirmed'}
@@ -344,70 +359,33 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
               )}
             </div>
 
-            {/* Section C: Issued Prescriptions */}
+            {/* D. Account Information */}
             <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-                  <Pill className="w-4 h-4 text-emerald-600" />
-                  <span>Issued Prescriptions ({patRx.length})</span>
-                </h3>
-                <span className="text-xs text-slate-400">Electronic Rx Orders</span>
-              </div>
+              <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>D. Account Information</span>
+              </h3>
 
-              {patRx.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-6">No digital prescriptions generated under this record.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {patRx.map((rx, idx) => (
-                    <div key={rx.id || idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                      <div className="flex justify-between items-start">
-                        <span className="font-mono font-bold text-blue-600">{rx.prescription_id || rx.id}</span>
-                        <span className="text-slate-400 text-[10px]">{rx.date || rx.created_at}</span>
-                      </div>
-                      <p className="font-bold text-slate-900">Dr. {rx.doctor_name} ({rx.speciality || 'General Medicine'})</p>
-                      <p className="text-slate-600"><strong className="text-slate-700">Diagnosis:</strong> {rx.diagnosis}</p>
-                      {Array.isArray(rx.medicines) && rx.medicines.length > 0 && (
-                        <div className="pt-2 border-t border-slate-200/80 space-y-1">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">Medications:</span>
-                          {rx.medicines.map((m, mIdx) => (
-                            <div key={mIdx} className="flex justify-between text-[11px] text-slate-700 font-medium">
-                              <span>• {m.name} ({m.dosage})</span>
-                              <span className="text-slate-500">{m.frequency} • {m.duration}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 font-semibold block text-[10px] uppercase">Registration Date</span>
+                  <span className="font-bold text-slate-900 text-sm">
+                    {pat.created_at ? String(pat.created_at).split('T')[0] : (localFallback.registration_date || 'N/A')}
+                  </span>
                 </div>
-              )}
-            </div>
-
-            {/* Section D: Permitted Medical Records & Reports */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-purple-600" />
-                  <span>Authorized Diagnostic Reports & Documents ({patRecords.length})</span>
-                </h3>
-                <span className="text-xs text-slate-400">Pathology & Imaging</span>
-              </div>
-
-              {patRecords.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-6">No diagnostic investigations or uploaded documents recorded.</p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {patRecords.map((rec, rIdx) => (
-                    <div key={rec.id || rIdx} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-1">
-                      <span className="font-extrabold text-slate-900 block">{rec.title || rec.record_type}</span>
-                      <span className="text-[11px] text-slate-500 block">{rec.hospital_name || 'Laboratory'} • {rec.record_date}</span>
-                      <span className="text-[10px] text-teal-700 font-semibold bg-teal-50 px-2 py-0.5 rounded-full inline-block mt-1">
-                        {rec.category || 'Clinical Document'}
-                      </span>
-                    </div>
-                  ))}
+                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 font-semibold block text-[10px] uppercase">Account Status</span>
+                  <span className="font-extrabold text-emerald-700 text-sm capitalize">
+                    {pat.account_status || 'Active'}
+                  </span>
                 </div>
-              )}
+                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 font-semibold block text-[10px] uppercase">Last Updated</span>
+                  <span className="font-bold text-slate-900 text-sm">
+                    {pat.updated_at ? String(pat.updated_at).split('T')[0] : (localFallback.last_visit || 'N/A')}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -416,107 +394,141 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
   }
 
   // -------------------------------------------------------------
-  // MAIN VIEW: PATIENT MANAGEMENT TABLE FORMAT
+  // MAIN VIEW: PATIENT DIRECTORY (TABLE + RESPONSIVE MOBILE CARDS)
   // -------------------------------------------------------------
+  const uniqueDoctorNames = Array.from(
+    new Set([
+      ...doctors.map(d => d.name).filter(Boolean),
+      ...patientsList.flatMap(p => p.doctor_names)
+    ])
+  );
+
   return (
     <div className="space-y-5">
-      {/* Overview KPI Cards - Clean Light Healthcare Style */}
+      {/* Overview KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white border border-slate-200/90 p-4 sm:p-5 rounded-3xl shadow-2xs">
-          <span className="text-[11px] text-slate-500 block font-bold uppercase">Total OPD Patients</span>
-          <span className="text-2xl sm:text-3xl font-black text-slate-900 mt-1 block">{patientsList.length}</span>
-          <span className="text-[10px] text-blue-600 font-semibold">Treated at this facility</span>
+        <div className="bg-white border border-slate-200/90 p-4 rounded-3xl shadow-2xs">
+          <span className="text-[11px] text-slate-500 block font-bold uppercase">Total Patients</span>
+          <span className="text-2xl font-black text-slate-900 mt-1 block">{patientsList.length}</span>
+          <span className="text-[10px] text-blue-600 font-semibold">Booked at {orgName}</span>
         </div>
 
-        <div className="bg-white border border-slate-200/90 p-4 sm:p-5 rounded-3xl shadow-2xs">
-          <span className="text-[11px] text-slate-500 block font-bold uppercase">Active Consultations</span>
-          <span className="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 block">
-            {patientsList.filter(p => ['Confirmed', 'In Consultation', 'Waiting'].includes(p.appointment_status)).length}
+        <div className="bg-white border border-slate-200/90 p-4 rounded-3xl shadow-2xs">
+          <span className="text-[11px] text-slate-500 block font-bold uppercase">Total Bookings</span>
+          <span className="text-2xl font-black text-slate-900 mt-1 block">{appointments.length}</span>
+          <span className="text-[10px] text-emerald-600 font-semibold">Synchronized</span>
+        </div>
+
+        <div className="bg-white border border-slate-200/90 p-4 rounded-3xl shadow-2xs">
+          <span className="text-[11px] text-slate-500 block font-bold uppercase">Completed Visits</span>
+          <span className="text-2xl font-black text-emerald-700 mt-1 block">
+            {appointments.filter(a => a.status === 'Completed').length}
           </span>
-          <span className="text-[10px] text-emerald-600 font-semibold">Today / Scheduled</span>
+          <span className="text-[10px] text-slate-400 font-semibold">Fulfilled</span>
         </div>
 
-        <div className="bg-white border border-slate-200/90 p-4 sm:p-5 rounded-3xl shadow-2xs">
-          <span className="text-[11px] text-slate-500 block font-bold uppercase">Discharged Treated</span>
-          <span className="text-2xl sm:text-3xl font-black text-indigo-600 mt-1 block">
-            {patientsList.filter(p => p.appointment_status === 'Completed').length}
+        <div className="bg-white border border-slate-200/90 p-4 rounded-3xl shadow-2xs">
+          <span className="text-[11px] text-slate-500 block font-bold uppercase">Active / Pending</span>
+          <span className="text-2xl font-black text-amber-600 mt-1 block">
+            {appointments.filter(a => ['Pending', 'Confirmed', 'Waiting', 'Checked In', 'In Consultation'].includes(a.status)).length}
           </span>
-          <span className="text-[10px] text-indigo-600 font-semibold">Completed visits</span>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 p-4 sm:p-5 rounded-3xl shadow-2xs">
-          <span className="text-[11px] text-slate-500 block font-bold uppercase">Universal Health IDs</span>
-          <span className="text-2xl sm:text-3xl font-black text-teal-600 mt-1 block">{patientsList.length}</span>
-          <span className="text-[10px] text-teal-600 font-semibold">ABDM Federally Linked</span>
+          <span className="text-[10px] text-slate-400 font-semibold">In Pipeline</span>
         </div>
       </div>
 
-      {/* Search, Filter, Sort Toolbar */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-3xl border border-slate-200/90 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Search */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search by Patient Name, ID, phone..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
-
-        {/* Filters & Sorting */}
-        <div className="flex items-center gap-2 w-full md:w-auto flex-wrap justify-end">
-          {/* Gender Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-slate-500 shrink-0">Gender:</span>
-            <select
-              value={genderFilter}
-              onChange={(e) => setGenderFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none"
-            >
-              <option value="All">All Genders</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
+      {/* Search, Filters & Sort Toolbar */}
+      <div className="bg-white p-4 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          {/* Search by Name, ID, Phone */}
+          <div className="lg:col-span-2 relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5 pointer-events-none" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by patient name, ID, or phone..."
+              className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl font-medium text-slate-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+            />
           </div>
 
-          {/* Status Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-slate-500 shrink-0">Status:</span>
+          {/* Filter by Registration Date */}
+          <div>
+            <input
+              type="date"
+              value={regDateFilter}
+              onChange={(e) => setRegDateFilter(e.target.value)}
+              title="Filter by registration date"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl font-medium text-slate-700 bg-white"
+            />
+          </div>
+
+          {/* Filter by Status */}
+          <div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl font-semibold text-slate-700 bg-white"
             >
               <option value="All">All Statuses</option>
               <option value="Confirmed">Confirmed</option>
+              <option value="Pending">Pending</option>
+              <option value="Waiting">Waiting</option>
               <option value="In Consultation">In Consultation</option>
               <option value="Completed">Completed</option>
-              <option value="Pending">Pending</option>
+              <option value="Cancelled">Cancelled</option>
             </select>
           </div>
 
-          {/* Sort By */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-slate-500 shrink-0">Sort:</span>
+          {/* Filter by Doctor */}
+          <div>
+            <select
+              value={doctorFilter}
+              onChange={(e) => setDoctorFilter(e.target.value)}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl font-semibold text-slate-700 bg-white"
+            >
+              <option value="All">All Doctors</option>
+              {uniqueDoctorNames.map(dn => (
+                <option key={dn} value={dn}>{dn}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span className="text-slate-500 font-medium">
+            Showing <strong>{totalItems}</strong> patient{totalItems === 1 ? '' : 's'}
+          </span>
+
+          <div className="flex items-center gap-2">
+            {(searchTerm || regDateFilter || statusFilter !== 'All' || doctorFilter !== 'All') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setRegDateFilter('');
+                  setStatusFilter('All');
+                  setDoctorFilter('All');
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]"
+              >
+                Reset Filters
+              </button>
+            )}
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none"
+              className="px-3 py-1.5 border border-slate-200 rounded-xl font-bold text-slate-700 bg-white text-[11px]"
             >
-              <option value="date-desc">Newest Visit</option>
-              <option value="date-asc">Oldest Visit</option>
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
               <option value="name-asc">Name (A - Z)</option>
               <option value="name-desc">Name (Z - A)</option>
-              <option value="age-asc">Age (Low - High)</option>
-              <option value="age-desc">Age (High - Low)</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Patient Management Table */}
+      {/* Patient Directory Table (Desktop/Tablet) + Cards (Mobile) */}
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
         {paginatedPatients.length === 0 ? (
           <div className="p-12 text-center space-y-2">
@@ -525,85 +537,125 @@ export const PatientsTab = ({ orgType = 'hospital', data }) => {
             <p className="text-xs text-slate-400">Try adjusting your search criteria or resetting filters.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
-                  <th className="py-3 px-4">Patient ID</th>
-                  <th className="py-3 px-4">Patient Name</th>
-                  <th className="py-3 px-4">Age</th>
-                  <th className="py-3 px-4">Gender</th>
-                  <th className="py-3 px-4">Contact Number</th>
-                  <th className="py-3 px-4">Registration Date</th>
-                  <th className="py-3 px-4">Appointment Status</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {paginatedPatients.map((patient) => (
-                  <tr key={patient.patient_id} className="hover:bg-slate-50/70 transition">
-                    {/* 1. Patient ID */}
-                    <td className="py-3 px-4 font-mono font-bold text-blue-600">
-                      {patient.patient_id}
-                    </td>
+          <>
+            {/* Mobile Card Layout (< md) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {paginatedPatients.map((patient) => (
+                <div key={patient.patient_id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {patient.profile_photo_url ? (
+                        <img src={patient.profile_photo_url} alt={patient.name} className="w-10 h-10 rounded-xl object-cover shrink-0" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 font-black text-xs flex items-center justify-center shrink-0">
+                          {getInitials(patient.name)}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-extrabold text-sm text-slate-900 truncate">{patient.name}</p>
+                        <p className="font-mono text-[11px] font-bold text-blue-600">{patient.patient_id}</p>
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                      {patient.appointment_status}
+                    </span>
+                  </div>
 
-                    {/* 2. Patient Name */}
-                    <td className="py-3 px-4">
-                      <span className="font-extrabold text-slate-900 block text-sm">{patient.name}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{patient.health_id}</span>
-                    </td>
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                    <span>Phone: <strong>{patient.phone || 'N/A'}</strong></span>
+                    <span>Total Appts: <strong>{patient.total_visits}</strong></span>
+                    <span>Latest: <strong>{patient.last_visit || 'N/A'}</strong></span>
+                    <span>Reg: <strong>{patient.registration_date}</strong></span>
+                  </div>
 
-                    {/* 3. Age */}
-                    <td className="py-3 px-4 font-bold text-slate-700">
-                      {patient.age} Yrs
-                    </td>
+                  <button
+                    onClick={() => handleOpenPatientDetails(patient.patient_id)}
+                    className="w-full py-2 rounded-xl border border-slate-200 hover:bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View Details</span>
+                  </button>
+                </div>
+              ))}
+            </div>
 
-                    {/* 4. Gender */}
-                    <td className="py-3 px-4 text-slate-700 font-medium">
-                      {patient.gender}
-                    </td>
-
-                    {/* 5. Contact Number */}
-                    <td className="py-3 px-4 font-medium text-slate-700">
-                      {patient.phone}
-                    </td>
-
-                    {/* 6. Registration Date */}
-                    <td className="py-3 px-4 text-slate-600">
-                      <span className="font-semibold">{patient.registration_date}</span>
-                      <span className="text-[10px] text-slate-400 block">Total visits: {patient.total_visits}</span>
-                    </td>
-
-                    {/* 7. Appointment Status */}
-                    <td className="py-3 px-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                        patient.appointment_status === 'Completed'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : patient.appointment_status === 'In Consultation'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : patient.appointment_status === 'Cancelled'
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                          : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                      }`}>
-                        {patient.appointment_status}
-                      </span>
-                    </td>
-
-                    {/* 8. Action - More Info */}
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => handleOpenPatientDetails(patient.patient_id)}
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>More Info</span>
-                      </button>
-                    </td>
+            {/* Desktop/Tablet Table Layout (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                    <th className="py-3 px-4">Patient ID</th>
+                    <th className="py-3 px-4">Patient</th>
+                    <th className="py-3 px-4">Contact</th>
+                    <th className="py-3 px-4">Age / Gender</th>
+                    <th className="py-3 px-4">Reg Date</th>
+                    <th className="py-3 px-4">Total Appts</th>
+                    <th className="py-3 px-4">Latest Appt</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {paginatedPatients.map((patient) => (
+                    <tr key={patient.patient_id} className="hover:bg-slate-50/70 transition">
+                      <td className="py-3 px-4 font-mono font-bold text-blue-600 whitespace-nowrap">
+                        {patient.patient_id}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
+                          {patient.profile_photo_url ? (
+                            <img src={patient.profile_photo_url} alt={patient.name} className="w-8 h-8 rounded-xl object-cover shrink-0" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 font-black text-[11px] flex items-center justify-center shrink-0">
+                              {getInitials(patient.name)}
+                            </div>
+                          )}
+                          <span className="font-extrabold text-slate-900 text-xs">{patient.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">
+                        {patient.phone || '—'}
+                      </td>
+                      <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                        {patient.age ? `${patient.age} Yrs` : '—'} {patient.gender ? `• ${patient.gender}` : ''}
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                        {patient.registration_date}
+                      </td>
+                      <td className="py-3 px-4 font-bold text-slate-900">
+                        {patient.total_visits}
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                        {patient.last_visit || '—'}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                          patient.appointment_status === 'Completed'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : patient.appointment_status === 'In Consultation'
+                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            : patient.appointment_status === 'Cancelled'
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                            : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        }`}>
+                          {patient.appointment_status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => handleOpenPatientDetails(patient.patient_id)}
+                          className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View Details</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {totalItems > 0 && (

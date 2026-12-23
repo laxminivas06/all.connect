@@ -6,7 +6,10 @@ from services.auth_utils import get_current_user_payload
 router = APIRouter(prefix="/api/notifications", tags=["Notifications"])
 
 @router.get("")
-def get_user_notifications(current_user: Dict[str, Any] = Depends(get_current_user_payload)):
+def get_user_notifications(
+    category: str = None,
+    current_user: Dict[str, Any] = Depends(get_current_user_payload)
+):
     role = current_user.get("role")
     user_id = current_user.get("sub")
     entity_id = current_user.get("entity_id")
@@ -36,13 +39,54 @@ def get_user_notifications(current_user: Dict[str, Any] = Depends(get_current_us
         return False
 
     notifs = find_all("notifications", is_user_notification)
+    if category:
+        cat_lower = category.lower()
+        if cat_lower == "booking":
+            notifs = [n for n in notifs if n.get("type") in ["appointment", "booking", "queue", "leave", "system", None]]
+        elif cat_lower == "promotional":
+            notifs = [n for n in notifs if n.get("type") in ["offer", "promotion", "promotional", "nearby_offer"]]
     return sorted(notifs, key=lambda x: x.get("created_at", ""), reverse=True)
+
+@router.get("/preferences")
+def get_notification_preferences(current_user: Dict[str, Any] = Depends(get_current_user_payload)):
+    user = find_one("users", lambda u: u.get("id") == current_user.get("sub"))
+    prefs = (user or {}).get("notification_preferences") or {
+        "booking_notifications": True,
+        "promotional_notifications": False,
+        "nearby_offers_push": False
+    }
+    return {"preferences": prefs}
+
+@router.put("/preferences")
+def update_notification_preferences(
+    payload: Dict[str, Any],
+    current_user: Dict[str, Any] = Depends(get_current_user_payload)
+):
+    user_id = current_user.get("sub")
+    prefs = {
+        "booking_notifications": bool(payload.get("booking_notifications", True)),
+        "promotional_notifications": bool(payload.get("promotional_notifications", False)),
+        "nearby_offers_push": bool(payload.get("nearby_offers_push", False))
+    }
+    update("users", user_id, {"notification_preferences": prefs}, id_field="id")
+    if current_user.get("role") == "patient" and current_user.get("entity_id"):
+        update("patients", current_user["entity_id"], {"notification_preferences": prefs}, id_field="patient_id")
+    return {"message": "Notification preferences updated", "preferences": prefs}
 
 @router.put("/{notif_id}/read")
 def mark_notification_read(notif_id: str, current_user: Dict[str, Any] = Depends(get_current_user_payload)):
-    updated = update("notifications", notif_id, {"is_read": True}, id_field="id")
-    if not updated:
+    notif = find_one("notifications", lambda n: str(n.get("id")) == str(notif_id))
+    if not notif:
         raise HTTPException(status_code=404, detail="Notification not found")
+    role = current_user.get("role")
+    user_id = current_user.get("sub")
+    org_id = current_user.get("organization_id")
+    if role != "super_admin":
+        if notif.get("user_id") and notif.get("user_id") != user_id:
+            raise HTTPException(status_code=403, detail="Not authorized to update this notification")
+        if notif.get("organization_id") and notif.get("organization_id") != org_id:
+            raise HTTPException(status_code=403, detail="Not authorized to update another organization's notification")
+    updated = update("notifications", notif_id, {"is_read": True}, id_field="id")
     return {"message": "Notification marked as read", "notification": updated}
 
 @router.put("/mark-all-read")
@@ -81,8 +125,11 @@ def delete_notification(notif_id: str, current_user: Dict[str, Any] = Depends(ge
     if not notif:
         raise HTTPException(status_code=404, detail="Notification not found")
     # Authorization check
-    if notif.get("user_id") and notif.get("user_id") != user_id and role != "Super Admin":
-        raise HTTPException(status_code=403, detail="Not authorized to delete this notification")
+    if role != "super_admin":
+        if notif.get("user_id") and notif.get("user_id") != user_id:
+            raise HTTPException(status_code=403, detail="Not authorized to delete this notification")
+        if notif.get("organization_id") and notif.get("organization_id") != current_user.get("organization_id"):
+            raise HTTPException(status_code=403, detail="Not authorized to delete another organization's notification")
     
     deleted = delete("notifications", notif_id, id_field="id")
     if not deleted:

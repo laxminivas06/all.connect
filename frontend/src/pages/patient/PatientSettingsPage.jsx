@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -13,7 +13,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Save,
-  KeyRound
+  KeyRound,
+  Trash2,
+  FileText
 } from 'lucide-react';
 
 export const PatientSettingsPage = () => {
@@ -29,10 +31,25 @@ export const PatientSettingsPage = () => {
   const [passwordError, setPasswordError] = useState(null);
 
   // Notification toggles
-  const [smsAlerts, setSmsAlerts] = useState(true);
-  const [emailAlerts, setEmailAlerts] = useState(true);
-  const [whatsappAlerts, setWhatsappAlerts] = useState(true);
+  const [bookingAlerts, setBookingAlerts] = useState(true);
+  const [promotionalAlerts, setPromotionalAlerts] = useState(false);
+  const [nearbyOffersPush, setNearbyOffersPush] = useState(false);
   const [reminderSaved, setReminderSaved] = useState(false);
+  const [compliance, setCompliance] = useState(null);
+  const [showComplianceModal, setShowComplianceModal] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  useEffect(() => {
+    api.getNotificationPreferences()
+      .then(res => {
+        if (res?.preferences) {
+          setBookingAlerts(Boolean(res.preferences.booking_notifications));
+          setPromotionalAlerts(Boolean(res.preferences.promotional_notifications));
+          setNearbyOffersPush(Boolean(res.preferences.nearby_offers_push));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
@@ -65,10 +82,46 @@ export const PatientSettingsPage = () => {
     }
   };
 
-  const handleSaveNotifications = (e) => {
+  const handleSaveNotifications = async (e) => {
     e.preventDefault();
-    setReminderSaved(true);
-    setTimeout(() => setReminderSaved(false), 3000);
+    if (nearbyOffersPush && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try {
+        await Notification.requestPermission();
+      } catch {}
+    }
+    try {
+      await api.updateNotificationPreferences({
+        booking_notifications: bookingAlerts,
+        promotional_notifications: promotionalAlerts,
+        nearby_offers_push: nearbyOffersPush
+      });
+      setReminderSaved(true);
+      setTimeout(() => setReminderSaved(false), 3000);
+    } catch {}
+  };
+
+  const handleOpenCompliance = async () => {
+    try {
+      const res = await api.getCompliancePolicies();
+      setCompliance(res);
+    } catch {}
+    setShowComplianceModal(true);
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm('Are you sure you want to permanently delete and anonymize your All.Connect account? This action cannot be undone.')) {
+      return;
+    }
+    setDeletingAccount(true);
+    try {
+      await api.deleteAccount();
+      logout();
+      navigate('/login');
+    } catch (err) {
+      alert(err.message || 'Failed to delete account');
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -87,7 +140,7 @@ export const PatientSettingsPage = () => {
               Settings & Privacy
             </h1>
             <p className="text-xs sm:text-sm text-slate-500">
-              Manage security credentials, communication alerts, Universal Health ID privacy, and patient session options.
+              Manage security credentials, notification preferences, DPDP privacy rights, and account controls.
             </p>
           </div>
         </div>
@@ -110,7 +163,7 @@ export const PatientSettingsPage = () => {
             </div>
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
               <span className="text-[10px] text-slate-400 font-bold uppercase block">Role & Privileges</span>
-              <span className="font-bold text-blue-600 text-sm">Patient (ABDM Verified)</span>
+              <span className="font-bold text-blue-600 text-sm">All.Connect Patient</span>
             </div>
           </div>
         </div>
@@ -208,39 +261,39 @@ export const PatientSettingsPage = () => {
           <div className="space-y-3 divide-y divide-slate-100 text-xs">
             <div className="flex items-center justify-between pt-2">
               <div>
-                <p className="font-bold text-slate-800">SMS Appointment Reminders</p>
-                <p className="text-slate-400 text-[11px]">Receive SMS notifications 2 hours prior to OPD schedule</p>
+                <p className="font-bold text-slate-800">Booking & Queue Notifications</p>
+                <p className="text-slate-400 text-[11px]">Receive appointment confirmations, reschedules, and live queue token updates</p>
               </div>
               <input
                 type="checkbox"
-                checked={smsAlerts}
-                onChange={(e) => setSmsAlerts(e.target.checked)}
+                checked={bookingAlerts}
+                onChange={(e) => setBookingAlerts(e.target.checked)}
                 className="w-4 h-4 rounded-md text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
             </div>
 
             <div className="flex items-center justify-between pt-3">
               <div>
-                <p className="font-bold text-slate-800">Email Confirmation & Digital Slips</p>
-                <p className="text-slate-400 text-[11px]">Receive PDF OPD passes and digital receipts via email</p>
+                <p className="font-bold text-slate-800">Promotional & Health Package Offers</p>
+                <p className="text-slate-400 text-[11px]">Opt in to hospital promotions and health package discounts</p>
               </div>
               <input
                 type="checkbox"
-                checked={emailAlerts}
-                onChange={(e) => setEmailAlerts(e.target.checked)}
+                checked={promotionalAlerts}
+                onChange={(e) => setPromotionalAlerts(e.target.checked)}
                 className="w-4 h-4 rounded-md text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
             </div>
 
             <div className="flex items-center justify-between pt-3">
               <div>
-                <p className="font-bold text-slate-800">WhatsApp Live Queue Alerts</p>
-                <p className="text-slate-400 text-[11px]">Get live token updates when your turn is approaching</p>
+                <p className="font-bold text-slate-800">Nearby Hospital Web Push Offers</p>
+                <p className="text-slate-400 text-[11px]">Optional browser push alerts when checking nearby facilities (no background tracking)</p>
               </div>
               <input
                 type="checkbox"
-                checked={whatsappAlerts}
-                onChange={(e) => setWhatsappAlerts(e.target.checked)}
+                checked={nearbyOffersPush}
+                onChange={(e) => setNearbyOffersPush(e.target.checked)}
                 className="w-4 h-4 rounded-md text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
             </div>
@@ -254,6 +307,45 @@ export const PatientSettingsPage = () => {
             >
               <Save className="w-4 h-4" />
               <span>Save Alert Preferences</span>
+            </button>
+          </div>
+        </div>
+
+        {/* DPDP Privacy, Compliance & Account Deletion */}
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-teal-600" />
+                <span>Privacy Policy, Terms & DPDP Compliance</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Review our Data Collection Notice, Retention Policy, and Breach Response procedures under India&apos;s DPDP Act.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenCompliance}
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 shrink-0"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>View Policies</span>
+            </button>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 className="font-extrabold text-xs text-rose-700">Delete Account & Personal Data</h4>
+              <p className="text-[11px] text-slate-500">Permanently anonymize your profile and deactivate access.</p>
+            </div>
+            <button
+              type="button"
+              disabled={deletingAccount}
+              onClick={handleDeleteAccount}
+              className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 flex items-center gap-1.5 shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{deletingAccount ? 'Deleting...' : 'Delete My Account'}</span>
             </button>
           </div>
         </div>
@@ -278,6 +370,31 @@ export const PatientSettingsPage = () => {
           </button>
         </div>
       </div>
+
+      {showComplianceModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 border border-slate-200 shadow-2xl max-h-[85vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="font-extrabold text-sm text-slate-900">Privacy, Terms & DPDP Act Compliance</h3>
+              <button onClick={() => setShowComplianceModal(false)} className="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+            </div>
+            <div className="space-y-3 text-slate-600 leading-relaxed">
+              <div><strong className="text-slate-900 block">Privacy Policy</strong>{compliance?.privacy_policy}</div>
+              <div><strong className="text-slate-900 block">Terms & Conditions</strong>{compliance?.terms_and_conditions}</div>
+              <div><strong className="text-slate-900 block">Data Collection Notice</strong>{compliance?.data_collection_notice}</div>
+              <div><strong className="text-slate-900 block">Data Retention Policy</strong>{compliance?.data_retention_policy}</div>
+              <div><strong className="text-slate-900 block">Data Breach Response</strong>{compliance?.data_breach_response}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowComplianceModal(false)}
+              className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

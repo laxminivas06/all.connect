@@ -517,35 +517,6 @@ export const UnifiedOrgRegisterPage = () => {
               </div>
             </div>
 
-            {/* Pharmacy Card */}
-            <div
-              onClick={() => handleTypeSelect('pharmacy')}
-              className={`p-5 rounded-2xl border-2 cursor-pointer transition text-left flex flex-col justify-between ${
-                orgType === 'pharmacy'
-                  ? 'border-amber-600 bg-amber-50/40 shadow-md ring-2 ring-amber-100'
-                  : 'border-slate-200 hover:border-slate-300 bg-white'
-              }`}
-            >
-              <div className="space-y-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  orgType === 'pharmacy' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600'
-                }`}>
-                  <Pill className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-base text-slate-900">Pharmacy / Medical Store</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Licensed retail pharmacy, prescription medicine dispensing & counter pickup terminal.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-100/80 mt-4 flex justify-between items-center text-xs font-bold text-amber-700">
-                <span>Retail Store Tier</span>
-                {orgType === 'pharmacy' && <CheckCircle2 className="w-4 h-4 text-amber-600" />}
-              </div>
-            </div>
-
           </div>
 
           {/* Sub-Category Selection */}

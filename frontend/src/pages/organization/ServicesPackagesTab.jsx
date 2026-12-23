@@ -40,10 +40,7 @@ export const ServicesPackagesTab = ({
     return cat.includes('procedure') || cat.includes('surgery') || cat.includes('diagnostic') || cat.includes('scan') || cat.includes('therapy');
   });
 
-  // 'services' | 'procedures' | 'packages'
-  const [activeSubSection, setActiveSubSection] = useState(
-    initialSubTab === 'packages' ? 'packages' : initialSubTab === 'procedures' ? 'procedures' : 'services'
-  );
+  const [activeSubSection, setActiveSubSection] = useState('packages');
 
   // Package Form State
   const [packageModalOpen, setPackageModalOpen] = useState(false);
@@ -215,36 +212,15 @@ export const ServicesPackagesTab = ({
   return (
     <div className="space-y-6">
 
-      {/* Sub-Section Switcher */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-3">
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => setActiveSubSection('services')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeSubSection === 'services'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
-          >
-            Clinical Services ({clinicalServices.length})
-          </button>
-          <button
-            onClick={() => setActiveSubSection('procedures')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeSubSection === 'procedures'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
-          >
-            Procedures ({procedureServices.length})
-          </button>
-          <button
-            onClick={() => setActiveSubSection('packages')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${activeSubSection === 'packages'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
-          >
-            Packages ({effectivePackages.length})
-          </button>
+        <div>
+          <h3 className="text-sm font-extrabold text-slate-900">
+            Health Packages ({effectivePackages.length})
+          </h3>
+          <p className="text-xs text-slate-500">
+            Create and manage patient checkup packages &amp; promotional deals independent of your SaaS subscription plan.
+          </p>
         </div>
 
         {activeSubSection === 'packages' ? (

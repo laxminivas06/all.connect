@@ -304,7 +304,7 @@ export const AppointmentsTab = ({
             <span className="text-2xl font-black text-emerald-600 mt-1 block">
               {effectiveAppointments.filter(a => a.status === 'Completed').length}
             </span>
-            <span className="text-[10px] text-emerald-600 font-semibold">Prescriptions issued</span>
+            <span className="text-[10px] text-emerald-600 font-semibold">Booking Visit Status</span>
           </div>
         </div>
       )}
@@ -737,32 +737,12 @@ export const AppointmentsTab = ({
                 </div>
               </div>
 
-              {/* Clinical Findings & Notes */}
+              {/* Visit Summary */}
               <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 space-y-1.5">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Chief Complaint & Clinical Notes</span>
+                <span className="text-[10px] uppercase font-bold text-slate-400 block">Visit Reason / Booking Note</span>
                 <p className="font-medium text-slate-800 leading-relaxed italic bg-white p-3 rounded-xl border border-slate-200/80">
-                  "{selectedConsultation.chief_complaint || 'Patient presented for routine outpatient clinical evaluation and prescription refill.'}"
+                  "{selectedConsultation.chief_complaint || 'Outpatient appointment visit.'}"
                 </p>
-                {selectedConsultation.clinical_findings && (
-                  <div className="pt-1">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Physician Findings:</span>
-                    <p className="text-slate-700">{selectedConsultation.clinical_findings}</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Prescription Reference */}
-              <div className="p-3.5 bg-emerald-50/60 rounded-2xl border border-emerald-200 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-emerald-800 block">Digital Prescription Reference</span>
-                  <span className="font-mono font-bold text-emerald-950 text-xs">
-                    {selectedConsultation.prescription_id || `RX-2026-${String(selectedConsultation.id || '001').slice(-5)}`}
-                  </span>
-                  <span className="text-[10px] text-emerald-700 block">Synchronized with All.Connect e-Prescription Network</span>
-                </div>
-                <span className="px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-bold text-[10px]">
-                  Verified
-                </span>
               </div>
             </div>
 

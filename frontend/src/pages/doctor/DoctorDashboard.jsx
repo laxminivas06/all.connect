@@ -7,7 +7,6 @@ import { useAuth } from '../../context/AuthContext';
 import { DoctorOverviewTab } from './DoctorOverviewTab';
 import { DoctorAppointmentsTab } from './DoctorAppointmentsTab';
 import { DoctorPatientsTab } from './DoctorPatientsTab';
-import { DoctorPrescriptionsTab } from './DoctorPrescriptionsTab';
 import { DoctorAvailabilityTab } from './DoctorAvailabilityTab';
 import { DoctorLeaveTab } from './DoctorLeaveTab';
 import { DoctorNotificationsTab } from './DoctorNotificationsTab';
@@ -31,13 +30,14 @@ import {
 } from 'lucide-react';
 
 export const DoctorDashboard = () => {
-  const { user } = useAuth();
+  const { user, selectDoctorHospital } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [switchingHospital, setSwitchingHospital] = useState(false);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -50,7 +50,6 @@ export const DoctorDashboard = () => {
     const validTabs = [
       'overview',
       'patients',
-      'prescriptions',
       'availability',
       'leave',
       'notifications',
@@ -61,8 +60,10 @@ export const DoctorDashboard = () => {
     if (!firstSegment || firstSegment === '') {
       setActiveTab('overview');
     } else if (firstSegment === 'records' || firstSegment === 'history' || firstSegment === 'consultations') {
-      // Duplicate legacy panels mapped to unified Patient Management
+      // Duplicate legacy panels mapped to unified Patient Directory
       setActiveTab('patients');
+    } else if (firstSegment === 'prescriptions') {
+      setActiveTab('overview');
     } else if (firstSegment === 'settings') {
       setActiveTab('profile');
     } else if (validTabs.includes(firstSegment)) {
@@ -136,14 +137,6 @@ export const DoctorDashboard = () => {
     await fetchDoctorData(true);
   };
 
-  const handleSavePrescription = async (rxData) => {
-    await api.createPrescription(rxData);
-    if (rxData.appointment_id) {
-      await api.updateAppointmentStatus(rxData.appointment_id, { status: 'Completed' });
-    }
-    await fetchDoctorData(true);
-  };
-
   const handleToggleOnDuty = async () => {
     const doc = data?.doctor || {};
     const docId = doc.id || user?.doctor_id || 'doc-001';
@@ -163,8 +156,8 @@ export const DoctorDashboard = () => {
   // Primary 7 navigation items
   const navItems = [
     { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-    { key: 'patients', label: 'Patient Management', icon: Users },
-    { key: 'prescriptions', label: 'Prescriptions', icon: FileText },
+    { key: 'appointments', label: 'Appointments', icon: Calendar },
+    { key: 'patients', label: 'Patient Directory', icon: Users },
     { key: 'availability', label: 'Doctor Availability', icon: Clock },
     { key: 'leave', label: 'Leave Management', icon: Calendar },
     { key: 'notifications', label: 'Notifications', icon: Bell },
@@ -174,16 +167,12 @@ export const DoctorDashboard = () => {
   // Metadata per page matching the Hospital Admin Console design system
   const tabMetadata = {
     overview: {
-      title: 'Doctor Clinical Workstation',
-      description: 'Real-time outpatient consultation bay, live token dispatch queue, and patient triage metrics.'
+      title: 'Doctor Appointment & Queue Console',
+      description: 'Real-time outpatient consultation bay, live token dispatch queue, and appointment metrics.'
     },
     patients: {
-      title: 'Patient Directory & Clinical Dossiers',
-      description: 'Comprehensive patient directory, medical histories, previous visits, prescriptions, and diagnostic reports.'
-    },
-    prescriptions: {
-      title: 'Digital Prescription Generator & Rx Orders',
-      description: 'Author, electronically sign, and issue certified digital prescriptions with instant pharmacy routing.'
+      title: 'Patient Booking Directory',
+      description: 'Patient booking profiles and appointment history for your scheduled visits.'
     },
     availability: {
       title: 'OPD Shift Hours & Slot Capacities',
@@ -211,6 +200,27 @@ export const DoctorDashboard = () => {
   const doc = data?.doctor || {};
   const kpis = data?.kpis || {};
   const isOnLeave = Boolean(doc.is_on_leave);
+  const hospitalAssociations = data?.hospital_associations || user?.hospital_associations || [];
+  const activeMasterId = doc.doctor_master_id || user?.doctor_master_id || 'DOC-M001';
+  const activeHospitalDoctorId = doc.hospital_doctor_id || user?.hospital_doctor_id || doc.id;
+  const activeHospitalName = doc.organization_name || user?.hospital_name || 'Medical Centre';
+
+  const handleSwitchHospital = async (targetOrgId) => {
+    const assoc = hospitalAssociations.find((a) => a.organization_id === targetOrgId);
+    if (!assoc || assoc.organization_id === (doc.organization_id || user?.organization_id)) return;
+    setSwitchingHospital(true);
+    try {
+      await selectDoctorHospital({
+        organization_id: assoc.organization_id,
+        hospital_doctor_id: assoc.hospital_doctor_id
+      });
+      await fetchDoctorData();
+    } catch (err) {
+      alert(err.message || 'Failed to switch hospital');
+    } finally {
+      setSwitchingHospital(false);
+    }
+  };
 
   if (loading && !data) {
     return (
@@ -250,10 +260,35 @@ export const DoctorDashboard = () => {
               <Stethoscope className="w-3.5 h-3.5 text-blue-400" />
               DOCTOR CLINICAL ADMINISTRATION
             </span>
-            <span className="text-xs text-slate-400">
-              • Dr. {doc.name || user?.name || 'Physician'} ({doc.registration_number || 'TSMC-TS2026'})
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+              Master: {activeMasterId}
+            </span>
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              Hospital ID: {activeHospitalDoctorId}
+            </span>
+            <span className="text-xs text-slate-300 font-semibold flex items-center gap-1">
+              <Building2 className="w-3.5 h-3.5 text-blue-300" />
+              <span>{activeHospitalName}</span>
             </span>
           </div>
+
+          {hospitalAssociations.length > 1 && (
+            <div className="flex items-center gap-2 pt-1 flex-wrap">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Switch Hospital:</span>
+              <select
+                value={doc.organization_id || user?.organization_id || ''}
+                disabled={switchingHospital}
+                onChange={(e) => handleSwitchHospital(e.target.value)}
+                className="text-xs font-bold bg-slate-800 text-white border border-slate-600 rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-blue-400"
+              >
+                {hospitalAssociations.map((a) => (
+                  <option key={a.hospital_doctor_id} value={a.organization_id}>
+                    {a.organization_name} ({a.hospital_doctor_id})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             {currentMeta.title}
@@ -347,7 +382,6 @@ export const DoctorDashboard = () => {
           setActiveTab={handleTabChange}
           onUpdateStatus={handleUpdateAppointmentStatus}
           onRefresh={() => fetchDoctorData(true)}
-          onOpenRx={() => handleTabChange('prescriptions')}
         />
       )}
 
@@ -355,13 +389,6 @@ export const DoctorDashboard = () => {
         <DoctorPatientsTab
           data={data}
           onSelectPatient={() => {}}
-        />
-      )}
-
-      {activeTab === 'prescriptions' && (
-        <DoctorPrescriptionsTab
-          data={data}
-          onSaveRx={handleSavePrescription}
         />
       )}
 

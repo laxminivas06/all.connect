@@ -229,7 +229,7 @@ export const AdminSettingsPage = ({ defaultTab = 'profile' }) => {
             <div>
               <h3 className="font-extrabold text-sm text-slate-900">Immutable Security & ABDM Audit Trail</h3>
               <p className="text-xs text-slate-500">
-                Tracking critical operations: Organisation Registrations, Approvals, Pharmacy Licence Verifications, Subscription Overrides, Payments, and Account Statuses.
+                Tracking critical operations: Organisation Registrations, Approvals, Compliance Document Verifications, Subscription Overrides, Payments, and Account Statuses.
               </p>
             </div>
             <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-slate-900 text-white shrink-0">
@@ -369,8 +369,8 @@ export const AdminSettingsPage = ({ defaultTab = 'profile' }) => {
           <h3 className="font-extrabold text-sm text-slate-900">Platform Notification Preferences</h3>
           <div className="space-y-3">
             {[
-              { title: 'New Organisation Registration Alert', desc: 'Notify immediately when a new hospital, clinic, or pharmacy registers' },
-              { title: 'Pharmacy Licence Expiry Warning', desc: 'Alert when a registered pharmacy licence is within 30 days of expiry' },
+              { title: 'New Organisation Registration Alert', desc: 'Notify immediately when a new hospital or clinic registers' },
+              { title: 'Compliance Document Expiry Warning', desc: 'Alert when a registered organisation licence is within 30 days of expiry' },
               { title: 'Subscription Invoicing & Settlement Alerts', desc: 'Real-time notification on payment receipt and subscription renewal' },
               { title: 'Suspicious Security Collisions', desc: 'Instant email alert when brute-force login collisions are intercepted' }
             ].map((n, i) => (

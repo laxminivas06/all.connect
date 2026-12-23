@@ -405,7 +405,7 @@ export const DataManagementPage = () => {
               </div>
               <div>
                 <p className="text-2xl font-black text-slate-900">{overview.components?.prescriptions_and_reports?.formatted}</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">Prescriptions & lab reports</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Uploaded images &amp; assets</p>
               </div>
               <p className="text-[10px] text-slate-400 font-medium">
                 Multi-tenant protected
@@ -489,7 +489,6 @@ export const DataManagementPage = () => {
                   <option value="all">All Types</option>
                   <option value="hospital">Hospitals</option>
                   <option value="clinic">Clinics</option>
-                  <option value="pharmacy">Pharmacies</option>
                 </select>
 
                 <select

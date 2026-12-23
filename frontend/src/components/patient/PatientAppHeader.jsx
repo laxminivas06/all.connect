@@ -6,8 +6,8 @@ import {
   Bell,
   QrCode,
   MapPin,
-  ShieldCheck,
-  User
+  CreditCard,
+  LogOut
 } from 'lucide-react';
 
 export const PatientAppHeader = ({
@@ -18,7 +18,7 @@ export const PatientAppHeader = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, unreadCount = 0 } = useAuth() || {};
+  const { user, logout = () => {}, unreadCount = 0 } = useAuth() || {};
 
   const patientName = user?.name || user?.full_name || 'Patient';
   const firstName = patientName.split(' ')[0];
@@ -91,9 +91,17 @@ export const PatientAppHeader = ({
           </div>
         )}
 
-        {/* Right Side: Quick Health ID & Notifications */}
+        {/* Right Side: Payments, Quick Health ID & Notifications */}
         <div className="flex items-center gap-2 shrink-0">
           {customAction}
+
+          <Link
+            to="/payments"
+            className="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 flex items-center justify-center transition active:scale-95"
+            title="Payments & Receipts"
+          >
+            <CreditCard className="w-4 h-4" />
+          </Link>
 
           {/* Universal Health ID QR Button */}
           <button
@@ -118,6 +126,23 @@ export const PatientAppHeader = ({
               </span>
             )}
           </Link>
+
+          {/* Visible Logout Button (Desktop & Mobile) */}
+          {user && (
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+              className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold text-xs transition active:scale-95"
+              title="Logout"
+              aria-label="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

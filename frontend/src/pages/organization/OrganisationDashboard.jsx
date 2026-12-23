@@ -58,11 +58,10 @@ export const OrganisationDashboard = ({ orgType = 'hospital' }) => {
       'appointments',
       'queue',
       'consultations',
+      'patients',
       'doctors',
       'doctor-assignments',
       'doctor-availability',
-      'patients',
-      'services',
       'packages',
       'billing',
       'promotions',
@@ -74,6 +73,8 @@ export const OrganisationDashboard = ({ orgType = 'hospital' }) => {
 
     if (!firstSegment || firstSegment === '') {
       setActiveTab('overview');
+    } else if (firstSegment === 'services') {
+      setActiveTab('packages');
     } else if (validTabs.includes(firstSegment)) {
       setActiveTab(firstSegment);
     } else {
@@ -111,16 +112,15 @@ export const OrganisationDashboard = ({ orgType = 'hospital' }) => {
     { key: 'appointments', label: 'Appointments', icon: Calendar },
     { key: 'queue', label: 'Live Queue', icon: Clock },
     { key: 'consultations', label: 'Consultations', icon: FileCheck },
+    { key: 'patients', label: 'Patients', icon: Users },
     { key: 'doctors', label: 'Doctors', icon: Stethoscope },
     { key: 'doctor-assignments', label: 'Assignments', icon: UserCheck },
     { key: 'doctor-availability', label: 'Availability', icon: Calendar },
-    { key: 'patients', label: 'Patients', icon: Users },
-    { key: 'services', label: 'Services', icon: Sparkles },
     { key: 'packages', label: 'Packages', icon: Tag },
-    { key: 'billing', label: isHospital ? 'Billing' : 'Collections', icon: TrendingUp },
+    { key: 'billing', label: isHospital ? 'Daily Collection / Billing' : 'Daily Collection', icon: TrendingUp },
     { key: 'promotions', label: 'Promotions', icon: Tag },
-    { key: 'subscription', label: 'SaaS Plan', icon: CreditCard },
-    { key: 'profile', label: isHospital ? 'Hospital Profile' : 'Clinic Profile', icon: Building2 },
+    { key: 'subscription', label: 'Subscription / Plan', icon: CreditCard },
+    { key: 'profile', label: 'Profile', icon: Building2 },
     { key: 'documents', label: 'Documents', icon: ShieldCheck },
     { key: 'settings', label: 'Settings', icon: Settings }
   ];
@@ -358,15 +358,6 @@ export const OrganisationDashboard = ({ orgType = 'hospital' }) => {
         />
       )}
 
-      {activeTab === 'services' && (
-        <ServicesPackagesTab
-          orgType={orgType}
-          data={data}
-          initialSubTab="services"
-          onRefresh={fetchDashboardData}
-        />
-      )}
-
       {activeTab === 'packages' && (
         <ServicesPackagesTab
           orgType={orgType}
@@ -403,6 +394,7 @@ export const OrganisationDashboard = ({ orgType = 'hospital' }) => {
       {activeTab === 'profile' && (
         <ProfileDocumentsTab
           orgType={orgType}
+          mode="profile"
           data={data}
           onRefresh={fetchDashboardData}
         />
@@ -411,6 +403,7 @@ export const OrganisationDashboard = ({ orgType = 'hospital' }) => {
       {activeTab === 'documents' && (
         <ProfileDocumentsTab
           orgType={orgType}
+          mode="documents"
           data={data}
           onRefresh={fetchDashboardData}
         />

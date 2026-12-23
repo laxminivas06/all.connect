@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import {
   Search,
   MapPin,
@@ -14,6 +15,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronRight,
+  ChevronLeft,
   Filter,
   X,
   Phone,
@@ -28,11 +30,26 @@ import { ProcedureEnquiryModal } from '../components/ProcedureEnquiryModal';
 export const BookOpdPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth() || {};
 
   // Search parameters from URL if any
   const queryParams = new URLSearchParams(location.search);
   const initialQuery = queryParams.get('q') || '';
   const initialFilter = queryParams.get('type') || 'all';
+  const doctorIdParam = queryParams.get('doctorId') || '';
+  const orgIdParam = queryParams.get('orgId') || '';
+  const dateParam = queryParams.get('date') || '';
+  const timeParam = queryParams.get('time') || '';
+
+  // Dedicated Doctor Booking State (when doctorId is in URL)
+  const [focusedDoctorData, setFocusedDoctorData] = useState(null);
+  const [focusedLoading, setFocusedLoading] = useState(Boolean(doctorIdParam));
+  const [focusedDate, setFocusedDate] = useState(dateParam);
+  const [focusedTime, setFocusedTime] = useState(timeParam);
+  const [focusedMode, setFocusedMode] = useState('In-Person');
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState('');
+  const [confirmedResult, setConfirmedResult] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedArea, setSelectedArea] = useState('All');
@@ -108,6 +125,60 @@ export const BookOpdPage = () => {
   };
 
   useEffect(() => {
+    if (!doctorIdParam) {
+      setFocusedDoctorData(null);
+      setFocusedLoading(false);
+      return;
+    }
+    setFocusedLoading(true);
+    api.getDoctor(doctorIdParam, orgIdParam || null)
+      .then((res) => {
+        setFocusedDoctorData(res);
+        if (!dateParam && res?.slot_calendar?.length > 0) {
+          setFocusedDate(res.slot_calendar[0].date);
+        }
+      })
+      .catch((err) => setBookingError(err.message || 'Unable to load doctor booking slots.'))
+      .finally(() => setFocusedLoading(false));
+  }, [doctorIdParam, orgIdParam]);
+
+  const handleConfirmDirectBooking = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    if (!focusedDate || !focusedTime || !focusedDoctorData?.doctor) {
+      setBookingError('Please select an available date and time slot.');
+      return;
+    }
+    setBookingSubmitting(true);
+    setBookingError('');
+    try {
+      const doc = focusedDoctorData.doctor;
+      const matchedAffiliation = (focusedDoctorData.affiliations || []).find((a) => a.organization_id === orgIdParam);
+      const orgId = orgIdParam || doc.organization_id || focusedDoctorData.organization?.id;
+      const res = await api.bookAppointment({
+        doctor_id: doc.id,
+        organization_id: orgId,
+        appointment_date: focusedDate,
+        appointment_time: focusedTime,
+        appointment_type: focusedMode,
+        department: doc.department || doc.specialization
+      });
+      setConfirmedResult({
+        ...(res.appointment || res),
+        _fee: Number(matchedAffiliation?.consultation_fee || doc?.consultation_fee || 500),
+        _orgName: matchedAffiliation?.organization_name || focusedDoctorData.organization?.name || 'Facility',
+        _orgId: orgId
+      });
+    } catch (err) {
+      setBookingError(err.message || 'Unable to complete booking. Slot may have just been taken.');
+    } finally {
+      setBookingSubmitting(false);
+    }
+  };
+
+  useEffect(() => {
     if (initialQuery) {
       executeSearch(initialQuery);
     }
@@ -146,6 +217,265 @@ export const BookOpdPage = () => {
     : activeFilterTab === 'doctors' ? displayedDoctors.length
     : activeFilterTab === 'procedures' ? (searchResults?.is_procedure ? 1 : 0)
     : displayedPackages.length);
+
+  // Dedicated Book OPD Flow when doctorId is selected
+  if (doctorIdParam) {
+    if (focusedLoading) {
+      return (
+        <div className="p-8 text-center">
+          <p className="text-xs text-slate-500 font-semibold animate-pulse">Loading OPD schedule &amp; slots...</p>
+        </div>
+      );
+    }
+
+    const doc = focusedDoctorData?.doctor;
+    const matchedAff = (focusedDoctorData?.affiliations || []).find((a) => a.organization_id === orgIdParam);
+    const org = matchedAff
+      ? {
+          id: matchedAff.organization_id,
+          name: matchedAff.organization_name,
+          address: matchedAff.address,
+          area: matchedAff.area
+        }
+      : focusedDoctorData?.organization;
+    const effectiveFee = Number(matchedAff?.consultation_fee || doc?.consultation_fee || 500);
+    const calendar = focusedDoctorData?.slot_calendar || [];
+    const selectedDayObj = calendar.find((d) => d.date === focusedDate) || calendar[0];
+
+    if (confirmedResult) {
+      return (
+        <div className="p-4 sm:p-6 max-w-xl mx-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-200 shadow-lg text-center space-y-5">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-9 h-9" />
+            </div>
+            <div>
+              <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-wider border border-emerald-200">
+                Appointment Confirmed
+              </span>
+              <h2 className="text-xl font-black text-slate-900 mt-2">OPD Booking Successful</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Your slot and live queue token have been synchronized.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Appointment ID</span>
+                <span className="font-mono font-bold text-blue-700">{confirmedResult.appointment_id || confirmedResult.id}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Queue Token</span>
+                <span className="font-black text-slate-900">{confirmedResult.token_number || 'Assigned'}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Doctor</span>
+                <span className="font-bold text-slate-900">{doc?.name}</span>
+              </div>
+              {org && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Facility</span>
+                  <span className="font-bold text-slate-900">{org.name}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-slate-500">Date &amp; Time</span>
+                <span className="font-bold text-slate-900">{focusedDate} • {focusedTime}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate('/payment', {
+                  state: {
+                    purpose: 'appointment',
+                    reference_id: confirmedResult.appointment_id || confirmedResult.id,
+                    invoice_id: confirmedResult.appointment_id || confirmedResult.id,
+                    organization_id: confirmedResult._orgId || doc?.organization_id || org?.id,
+                    amount: confirmedResult._fee || effectiveFee,
+                    description: `OPD Consultation: ${doc?.name || 'Doctor'} (${confirmedResult._orgName || org?.name || 'Facility'})`,
+                    booking_context: {
+                      type: 'OPD Appointment',
+                      reference_id: confirmedResult.appointment_id || confirmedResult.id,
+                      token_number: confirmedResult.token_number,
+                      doctor_name: doc?.name,
+                      organization_name: confirmedResult._orgName || org?.name,
+                      date: focusedDate,
+                      time: focusedTime
+                    }
+                  }
+                })}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm"
+              >
+                Proceed to Payment
+              </button>
+              <Link
+                to="/my-appointments"
+                className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm"
+              >
+                View My Appointments
+              </Link>
+              <Link
+                to="/dashboard/patient"
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs"
+              >
+                Back to Home
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-4 sm:p-6 max-w-2xl mx-auto space-y-5">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-blue-600 transition"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Back to Doctor Profile</span>
+        </button>
+
+        {doc && (
+          <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 block">Selected Doctor</span>
+                <h1 className="text-lg font-black text-slate-900">{doc.name}</h1>
+                <p className="text-xs font-semibold text-slate-600">{doc.specialization} • {doc.qualification || doc.qualifications}</p>
+              </div>
+              {doc.hospital_doctor_id && (
+                <span className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+                  {doc.hospital_doctor_id}
+                </span>
+              )}
+            </div>
+
+            {/* Associated Facility Information (visible in Book OPD flow) */}
+            {org && (
+              <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200/80 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 text-xs">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 block">
+                    Appointment Facility
+                  </span>
+                  <p className="font-extrabold text-slate-900 truncate">{org.name}</p>
+                  <p className="text-[11px] text-slate-600 flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                    <span className="truncate">{org.address || `${org.area || 'Hyderabad'}`}</span>
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Date & BookMyShow-style Slot Selection */}
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h2 className="text-sm font-black text-slate-900">Select Date &amp; Time Slot</h2>
+            <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-500">
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Available</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-blue-600" /> Selected</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-rose-400" /> Booked</span>
+            </div>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {calendar.map((day) => (
+              <button
+                key={day.date}
+                type="button"
+                onClick={() => {
+                  setFocusedDate(day.date);
+                  setFocusedTime('');
+                }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                  selectedDayObj?.date === day.date
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
+              >
+                {day.display}
+              </button>
+            ))}
+          </div>
+
+          {selectedDayObj && (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              {selectedDayObj.slots.map((s, idx) => {
+                const isSelected = focusedTime === s.time;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={!s.available}
+                    onClick={() => setFocusedTime(s.time)}
+                    className={`p-2.5 rounded-xl text-xs font-bold border transition text-center ${
+                      isSelected
+                        ? 'bg-blue-600 text-white border-blue-700 shadow-sm'
+                        : s.available
+                        ? 'bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                        : 'bg-rose-50/60 text-rose-400 border-rose-200 cursor-not-allowed opacity-70'
+                    }`}
+                  >
+                    <span className="block">{s.time}</span>
+                    <span className="text-[9px] uppercase font-black">
+                      {isSelected ? 'Selected' : s.available ? 'Available' : 'Booked'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Consultation Mode */}
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+            {['In-Person', 'Online Video'].map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setFocusedMode(m)}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold border transition ${
+                  focusedMode === m
+                    ? 'bg-blue-50 text-blue-700 border-blue-300'
+                    : 'bg-white text-slate-600 border-slate-200'
+                }`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+
+          {bookingError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              {bookingError}
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={bookingSubmitting || !focusedTime || doc?.is_on_leave}
+            onClick={handleConfirmDirectBooking}
+            className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-extrabold text-xs shadow-md transition"
+          >
+            {doc?.is_on_leave
+              ? 'Doctor Currently Unavailable – On Leave'
+              : bookingSubmitting
+              ? 'Confirming OPD Booking...'
+              : focusedTime
+              ? `Confirm OPD Booking (${focusedDate} • ${focusedTime})`
+              : 'Select an Available Slot Above'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">

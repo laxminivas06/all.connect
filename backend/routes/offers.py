@@ -14,7 +14,7 @@ def list_published_offers(
     organization_type: Optional[str] = None
 ):
     today_str = datetime.now().strftime("%Y-%m-%d")
-    offers = find_all("offers", lambda o: o.get("workflow_status") == "published")
+    offers = find_all("offers", lambda o: o.get("workflow_status") == "published" and o.get("is_active", True) is not False)
     results = []
     for o in offers:
         # Only return non-expired offers
@@ -45,19 +45,13 @@ def get_my_org_offers(current_user: Dict[str, Any] = Depends(get_current_user_pa
 
 @router.post("/create")
 def create_offer(req: OfferCreateRequest, current_user: Dict[str, Any] = Depends(get_current_user_payload)):
-    if current_user["role"] not in ["hospital", "clinic", "pharmacy", "super_admin"]:
-        raise HTTPException(status_code=403, detail="Only healthcare providers (hospitals, clinics, pharmacies) can publish promotions")
+    if current_user["role"] not in ["hospital", "clinic", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Only healthcare providers (hospitals and clinics) can publish health packages & promotions")
 
     org_id = current_user.get("organization_id") or "hosp-001"
-    if org_id.startswith("hosp"):
-        org_type = "hospital"
-        org_table = "hospitals"
-    elif org_id.startswith("clinic"):
+    if org_id.startswith("clinic"):
         org_type = "clinic"
         org_table = "clinics"
-    elif org_id.startswith("pharm"):
-        org_type = "pharmacy"
-        org_table = "pharmacies"
     else:
         org_type = "hospital"
         org_table = "hospitals"
@@ -84,9 +78,10 @@ def create_offer(req: OfferCreateRequest, current_user: Dict[str, Any] = Depends
         "end_date": req.end_date,
         "applicable_departments": req.applicable_departments or ["General Healthcare"],
         "terms": req.terms or "Advance booking required. Non-refundable.",
-        # Organizations independently publish their own campaigns without mandatory super admin approval
         "workflow_status": "published",
+        "is_active": True,
         "featured": False,
+        "published_at": datetime.now().isoformat(),
         "created_at": datetime.now().isoformat()
     }
     insert("offers", record)

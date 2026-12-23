@@ -33,17 +33,20 @@ async function request(endpoint, options = {}) {
 export const api = {
   // Auth
   login: (data) => request('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+  selectHospital: (data) => request('/auth/select-hospital', { method: 'POST', body: JSON.stringify(data) }),
+  switchHospital: (data) => request('/auth/switch-hospital', { method: 'POST', body: JSON.stringify(data) }),
   registerPatient: (data) => request('/auth/register-patient', { method: 'POST', body: JSON.stringify(data) }),
   registerOrg: (data) => request('/auth/register-organization', { method: 'POST', body: JSON.stringify(data) }),
   getMe: () => request('/auth/me'),
   getDemoAccounts: () => request('/auth/demo-accounts'),
   changePassword: (data) => request('/auth/change-password', { method: 'POST', body: JSON.stringify(data) }),
+  getCompliancePolicies: () => request('/auth/compliance'),
+  deleteAccount: () => request('/auth/account', { method: 'DELETE' }),
 
   // Patient
   getMyPatientData: () => request('/patients/me'),
   getMyDoctors: () => request('/patients/me/doctors'),
   updateMyPatientProfile: (data) => request('/patients/me', { method: 'PUT', body: JSON.stringify(data) }),
-  updateConsent: (data) => request('/patients/consent', { method: 'PUT', body: JSON.stringify(data) }),
   searchPatients: (query = '') => request(`/patients/search?query=${encodeURIComponent(query)}`),
   getPatientProfile: (patientId) => request(`/patients/${patientId}`),
   getMyPatientQrToken: () => request('/patients/me/qr-token'),
@@ -77,7 +80,15 @@ export const api = {
     const q = new URLSearchParams(params).toString();
     return request(`/doctors${q ? `?${q}` : ''}`);
   },
-  getDoctor: (id) => request(`/doctors/${id}`),
+  getDoctor: (id, organizationId = null) => {
+    const qs = organizationId ? `?organization_id=${encodeURIComponent(organizationId)}` : '';
+    return request(`/doctors/${id}${qs}`);
+  },
+  getAvailableDoctorsAt: ({ specialty, date, time }) => {
+    const params = new URLSearchParams({ date, time });
+    if (specialty) params.append('specialty', specialty);
+    return request(`/doctors/available-at?${params.toString()}`);
+  },
   getDoctorDashboard: () => request('/doctors/dashboard/overview'),
   discoverySearchDoctors: (query, facilityType = null) => {
     const ftypeParam = facilityType ? `&facility_type=${encodeURIComponent(facilityType)}` : '';
@@ -104,7 +115,7 @@ export const api = {
   assignAppointmentDoctor: (id, data) => request(`/appointments/${id}/assign`, { method: 'PUT', body: JSON.stringify(data) }),
   updateAppointmentBilling: (id, data) => request(`/appointments/${id}/billing`, { method: 'PUT', body: JSON.stringify(data) }),
 
-  // Clinical Services
+  // Services
   getServices: (params = {}) => {
     const q = new URLSearchParams(params).toString();
     return request(`/services${q ? `?${q}` : ''}`);
@@ -112,27 +123,6 @@ export const api = {
   createService: (data) => request('/services', { method: 'POST', body: JSON.stringify(data) }),
   updateService: (id, data) => request(`/services/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteService: (id) => request(`/services/${id}`, { method: 'DELETE' }),
-
-  // Prescriptions
-  getPrescriptions: () => request('/prescriptions'),
-  getPrescription: (id) => request(`/prescriptions/${id}`),
-  createPrescription: (data) => request('/prescriptions/create', { method: 'POST', body: JSON.stringify(data) }),
-  simulateOcr: (data = {}) => request('/prescriptions/simulate-ocr', { method: 'POST', body: JSON.stringify(data) }),
-  uploadOcrPrescription: (data) => request('/prescriptions/upload-ocr', { method: 'POST', body: JSON.stringify(data) }),
-
-  // Pharmacies
-  getPharmacies: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/pharmacies${q ? `?${q}` : ''}`);
-  },
-  getPharmacy: (id) => request(`/pharmacies/${id}`),
-  getPharmacyDashboard: () => request('/pharmacies/dashboard/overview'),
-
-  // Orders & Quotes
-  getOrders: () => request('/orders'),
-  requestQuotations: (data) => request('/orders/request-quotations', { method: 'POST', body: JSON.stringify(data) }),
-  placeOrder: (data) => request('/orders/place-order', { method: 'POST', body: JSON.stringify(data) }),
-  updateOrderStatus: (id, data) => request(`/orders/${id}/status`, { method: 'PUT', body: JSON.stringify(data) }),
 
   // Offers
   getPublishedOffers: (params = {}) => {
@@ -153,11 +143,25 @@ export const api = {
   renewSubscription: (data = {}) => request('/subscriptions/renew', { method: 'POST', body: JSON.stringify(data) }),
 
   // Notifications
-  getNotifications: () => request('/notifications'),
+  getNotifications: (category) => request(`/notifications${category ? `?category=${encodeURIComponent(category)}` : ''}`),
+  getNotificationPreferences: () => request('/notifications/preferences'),
+  updateNotificationPreferences: (data) => request('/notifications/preferences', { method: 'PUT', body: JSON.stringify(data) }),
   markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: 'PUT' }),
   markAllNotificationsRead: () => request('/notifications/mark-all-read', { method: 'PUT' }),
   deleteNotification: (id) => request(`/notifications/${id}`, { method: 'DELETE' }),
   deleteAllNotifications: () => request('/notifications', { method: 'DELETE' }),
+
+  // Online Payments (Razorpay)
+  createPaymentOrder: (data) => request('/payments/create-order', { method: 'POST', body: JSON.stringify(data) }),
+  verifyPayment: (data) => request('/payments/verify', { method: 'POST', body: JSON.stringify(data) }),
+  simulatePayment: (data) => request('/payments/simulate', { method: 'POST', body: JSON.stringify(data) }),
+  markPaymentFailed: (paymentId, data) => request(`/payments/${paymentId}/fail`, { method: 'POST', body: JSON.stringify(data || {}) }),
+  getMyPayments: () => request('/payments/my'),
+  getPaymentReceipt: (paymentId) => request(`/payments/${paymentId}/receipt`),
+  retryPaymentReceipt: (paymentId) => request(`/payments/${paymentId}/retry-receipt`, { method: 'POST' }),
+  getAdminPayments: (status) => request(`/payments/admin/all${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+  updateAdminPaymentStatus: (paymentId, data) => request(`/payments/admin/${paymentId}/status`, { method: 'PUT', body: JSON.stringify(data) }),
+  refundAdminPayment: (paymentId, data) => request(`/payments/admin/${paymentId}/refund`, { method: 'POST', body: JSON.stringify(data || {}) }),
 
   // Admin
   getAdminOverview: () => request('/admin/overview'),
@@ -165,8 +169,6 @@ export const api = {
   updateOrgPublishing: (orgId, data) => request(`/admin/organizations/${orgId}/publishing`, { method: 'PUT', body: JSON.stringify(data) }),
   getAdminAdvertisements: () => request('/admin/advertisements'),
   moderateAdvertisement: (offerId, action) => request(`/admin/advertisements/${offerId}/moderate?action=${action}`, { method: 'PUT' }),
-  getAdminPharmacies: () => request('/admin/pharmacies'),
-  verifyPharmacy: (pharmacyId, status) => request(`/admin/pharmacies/${pharmacyId}/verify?status_val=${status}`, { method: 'PUT' }),
   getAdminDoctors: () => request('/admin/doctors'),
   verifyDoctor: (doctorId, status) => request(`/admin/doctors/${doctorId}/verify?status_val=${status}`, { method: 'PUT' }),
   getAdminAuditLogs: () => request('/admin/audit-logs'),
@@ -180,7 +182,6 @@ export const api = {
   registerClinicAdmin: (data) => request('/admin/clinics/register', { method: 'POST', body: JSON.stringify(data) }),
   updateClinicAdmin: (id, data) => request(`/admin/clinics/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   registerDoctorAdmin: (data) => request('/admin/doctors/register', { method: 'POST', body: JSON.stringify(data) }),
-  registerPharmacyAdmin: (data) => request('/admin/pharmacies/register', { method: 'POST', body: JSON.stringify(data) }),
   getAdminPlans: () => request('/admin/plans'),
   createAdminPlan: (data) => request('/admin/plans', { method: 'POST', body: JSON.stringify(data) }),
   updateAdminPlan: (id, data) => request(`/admin/plans/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -200,7 +201,4 @@ export const api = {
   registerOrganizationUnified: (data) => request('/admin/organizations/register', { method: 'POST', body: JSON.stringify(data) }),
   toggleHospitalStatus: (id, status) => request(`/admin/hospitals/${id}/status?status_val=${status}`, { method: 'PUT' }),
   toggleClinicStatus: (id, status) => request(`/admin/clinics/${id}/status?status_val=${status}`, { method: 'PUT' }),
-  updatePharmacyAdmin: (id, data) => request(`/admin/pharmacies/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  togglePharmacyStatus: (id, status) => request(`/admin/pharmacies/${id}/status?status_val=${status}`, { method: 'PUT' }),
-  verifyPharmacyLicense: (id, data) => request(`/admin/pharmacies/${id}/license-verify`, { method: 'PUT', body: JSON.stringify(data) }),
 };

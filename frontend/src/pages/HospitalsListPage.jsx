@@ -53,6 +53,21 @@ export const HospitalsListPage = () => {
   const [selectedDept, setSelectedDept] = useState('All');
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [emergencyOnly, setEmergencyOnly] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationStatus, setLocationStatus] = useState('');
+  const [userCoords, setUserCoords] = useState(null);
+  const [radiusKm, setRadiusKm] = useState('All'); // 'All' | '2' | '5' | '10' | '20' | '50'
+
+  const AREA_COORDS = {
+    Malkajgiri: { lat: 17.4491, lng: 78.5311 },
+    Secunderabad: { lat: 17.4399, lng: 78.4983 },
+    Uppal: { lat: 17.4018, lng: 78.5602 },
+    Tarnaka: { lat: 17.4281, lng: 78.5335 },
+    Nacharam: { lat: 17.4267, lng: 78.5542 },
+    Begumpet: { lat: 17.4447, lng: 78.4664 },
+    'Banjara Hills': { lat: 17.4156, lng: 78.4347 },
+    Somajiguda: { lat: 17.4261, lng: 78.4586 }
+  };
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
@@ -61,12 +76,19 @@ export const HospitalsListPage = () => {
   const areas = ['All', 'Malkajgiri', 'Secunderabad', 'Uppal', 'Tarnaka', 'Nacharam', 'Begumpet'];
   const departments = ['All', 'Cardiology', 'Neurology', 'Orthopedics', 'Pediatrics', 'General Medicine', 'Pulmonology', 'Oncology'];
 
-  const fetchHospitals = async () => {
+  const fetchHospitals = async (coords = userCoords, rad = radiusKm) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.getHospitals();
-      // Ensure only valid hospitals are stored and displayed
+      const params = {};
+      if (coords?.lat && coords?.lng) {
+        params.lat = coords.lat;
+        params.lng = coords.lng;
+        if (rad && rad !== 'All') {
+          params.radius_km = rad;
+        }
+      }
+      const data = await api.getHospitals(params);
       const onlyHospitals = (data || []).filter(h => h && !h.id?.startsWith('clinic-') && (h.organization_type === 'hospital' || !h.organization_type));
       setHospitals(onlyHospitals);
     } catch (err) {
@@ -75,6 +97,54 @@ export const HospitalsListPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLocateNearby = () => {
+    if (!navigator.geolocation) {
+      setLocationStatus('Geolocation not supported. Select an area below for distance sorting.');
+      return;
+    }
+    setLocating(true);
+    setLocationStatus('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserCoords(coords);
+        fetchHospitals(coords, radiusKm);
+        setLocationStatus('Sorted by distance from your GPS location.');
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        setLocationStatus('GPS permission declined. Choose an area manually to sort by distance.');
+      },
+      { enableHighAccuracy: false, timeout: 8000 }
+    );
+  };
+
+  const handleManualLocationSelect = (areaName) => {
+    setSelectedArea(areaName);
+    if (areaName !== 'All' && AREA_COORDS[areaName]) {
+      const coords = AREA_COORDS[areaName];
+      setUserCoords(coords);
+      fetchHospitals(coords, radiusKm);
+      setLocationStatus(`Sorted by distance from ${areaName}.`);
+    } else if (areaName === 'All') {
+      setUserCoords(null);
+      setRadiusKm('All');
+      fetchHospitals(null, 'All');
+      setLocationStatus('');
+    }
+  };
+
+  const handleRadiusChange = (val) => {
+    setRadiusKm(val);
+    const activeCoords = userCoords || (selectedArea !== 'All' ? AREA_COORDS[selectedArea] : AREA_COORDS.Secunderabad);
+    if (!userCoords) {
+      setUserCoords(activeCoords);
+      setLocationStatus('Using Secunderabad center for distance filter (or tap Use GPS).');
+    }
+    fetchHospitals(activeCoords, val);
   };
 
   useEffect(() => {
@@ -195,7 +265,7 @@ export const HospitalsListPage = () => {
             <div>
               <select
                 value={selectedArea}
-                onChange={(e) => setSelectedArea(e.target.value)}
+                onChange={(e) => handleManualLocationSelect(e.target.value)}
                 className="w-full text-xs px-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white"
               >
                 {areas.map(a => (
@@ -219,7 +289,7 @@ export const HospitalsListPage = () => {
           </div>
 
           {/* Quick Filter Pill */}
-          <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
             <label className="flex items-center space-x-2 cursor-pointer text-slate-700 font-medium">
               <input
                 type="checkbox"
@@ -230,7 +300,31 @@ export const HospitalsListPage = () => {
               <span>Only show 24x7 Emergency Care Facilities</span>
             </label>
 
-            <span className="text-[11px] text-slate-400">Coordinates & live bed capacities synchronized</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {locationStatus && <span className="text-[11px] text-blue-600 font-medium">{locationStatus}</span>}
+              <select
+                value={radiusKm}
+                onChange={(e) => handleRadiusChange(e.target.value)}
+                className="px-2.5 py-1 rounded-xl border border-slate-200 text-[11px] font-bold bg-white text-slate-700"
+                aria-label="Distance filter"
+              >
+                <option value="All">All Distances</option>
+                <option value="2">Within 2 km</option>
+                <option value="5">Within 5 km</option>
+                <option value="10">Within 10 km</option>
+                <option value="20">Within 20 km</option>
+                <option value="50">Within 50 km</option>
+              </select>
+              <button
+                type="button"
+                onClick={handleLocateNearby}
+                disabled={locating}
+                className="px-3 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] border border-blue-200 flex items-center gap-1 transition"
+              >
+                <MapPin className="w-3 h-3" />
+                <span>{locating ? 'Locating...' : 'Use GPS Location'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -290,11 +384,18 @@ export const HospitalsListPage = () => {
             {filteredHospitals.map(h => (
               <div key={h.id} className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg transition flex flex-col justify-between overflow-hidden">
                 <div className="p-5 space-y-3">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 uppercase tracking-wide">
-                        {h.area || 'Hyderabad'}
-                      </span>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 uppercase tracking-wide">
+                          {h.area || 'Hyderabad'}
+                        </span>
+                        {h.distance_km != null && (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {h.distance_km} km away
+                          </span>
+                        )}
+                      </div>
                       <h3 className="font-extrabold text-base text-slate-900 mt-1.5 leading-snug">{h.name}</h3>
                       <p className="text-xs text-slate-500 italic mt-0.5">{h.tagline || 'Excellence in Tertiary & Multi-Speciality Care'}</p>
                     </div>
@@ -354,10 +455,10 @@ export const HospitalsListPage = () => {
                   <div>
                     <Link
                       to={`/hospitals/${h.id}${searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : ''}`}
-                      className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm shadow-blue-600/20 transition flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm shadow-blue-600/20 transition flex items-center gap-1.5"
                     >
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>Book OPD</span>
+                      <span>View Hospital Details</span>
                     </Link>
                   </div>
                 </div>

@@ -216,11 +216,11 @@ export const DoctorOverviewTab = ({
               <>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('prescriptions')}
+                  onClick={() => setActiveTab('patients')}
                   className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
                 >
                   <FileCheck className="w-4 h-4" />
-                  <span>Issue Digital Rx</span>
+                  <span>Patient Details</span>
                 </button>
                 <button
                   type="button"
@@ -387,10 +387,10 @@ export const DoctorOverviewTab = ({
                         {stat === 'In Consultation' && (
                           <button
                             type="button"
-                            onClick={() => setActiveTab('prescriptions')}
+                            onClick={() => onQuickComplete && onQuickComplete(item.id || item.appointment_id)}
                             className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-[11px]"
                           >
-                            Rx
+                            Complete
                           </button>
                         )}
                       </td>

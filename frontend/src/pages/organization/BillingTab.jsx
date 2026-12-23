@@ -36,7 +36,7 @@ export const BillingTab = ({
   const [selectedApptForBilling, setSelectedApptForBilling] = useState(null);
   const [newFee, setNewFee] = useState(500);
   const [newPaymentStatus, setNewPaymentStatus] = useState('Paid');
-  const [newPaymentMode, setNewPaymentMode] = useState('Cash / Counter');
+  const [newPaymentMode, setNewPaymentMode] = useState('Online - Razorpay');
   const [billingNotes, setBillingNotes] = useState('');
   const [billingLoading, setBillingLoading] = useState(false);
 
@@ -79,7 +79,7 @@ export const BillingTab = ({
     setSelectedApptForBilling(appt);
     setNewFee(appt.consultation_fee || 500);
     setNewPaymentStatus(appt.payment_status === 'Pending' ? 'Paid' : (appt.payment_status || 'Paid'));
-    setNewPaymentMode(appt.payment_mode || 'Cash / Counter');
+    setNewPaymentMode(appt.payment_mode || 'Online - Razorpay');
     setBillingNotes('');
     setEditBillingModalOpen(true);
   };
@@ -118,7 +118,7 @@ export const BillingTab = ({
       `"${a.doctor_name}"`,
       a.consultation_fee || 0,
       a.payment_status || 'Pending',
-      `"${a.payment_mode || 'Cash'}"`
+      `"${a.payment_mode || 'Online - Razorpay'}"`
     ]);
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
@@ -161,7 +161,7 @@ export const BillingTab = ({
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
           <span className="text-[10px] font-bold text-slate-400 block uppercase">Today's Collection</span>
           <span className="text-lg font-black text-emerald-700 mt-1 block">₹{kpis.today_collection || 0}</span>
-          <span className="text-[10px] text-slate-400">Cash/UPI Counter</span>
+          <span className="text-[10px] text-slate-400">Online Razorpay / UPI / Cards</span>
         </div>
 
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -303,7 +303,7 @@ export const BillingTab = ({
                     </span>
                   </td>
                   <td className="py-3 px-4 text-slate-600">
-                    {a.payment_mode || 'Counter Cash'}
+                    {a.payment_mode || 'Online - Razorpay'}
                   </td>
                   <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
                     <button
@@ -382,10 +382,10 @@ export const BillingTab = ({
                   onChange={(e) => setNewPaymentMode(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="Cash / Counter">Cash / Counter</option>
+                  <option value="Online - Razorpay">Online - Razorpay</option>
                   <option value="Online UPI Gateway">Online UPI Gateway</option>
                   <option value="Debit / Credit Card">Debit / Credit Card</option>
-                  <option value="Insurance / Corporate">Insurance / Corporate</option>
+                  <option value="NetBanking">NetBanking</option>
                 </select>
               </div>
 
@@ -477,7 +477,7 @@ export const BillingTab = ({
                 </div>
                 <div className="flex justify-between text-[10px] text-slate-500">
                   <span>Payment Mode:</span>
-                  <span>{receiptAppt.payment_mode || 'Cash'}</span>
+                  <span>{receiptAppt.payment_mode || 'Online - Razorpay'}</span>
                 </div>
                 <div className="flex justify-between text-[10px] text-slate-500">
                   <span>Payment Status:</span>

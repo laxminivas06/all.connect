@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import {
   Building2,
@@ -33,6 +33,7 @@ import { matchesDoctorQuery } from '../utils/symptomMapper';
 
 export const HospitalDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('search') || searchParams.get('q') || '';
   const [data, setData] = useState(null);
@@ -174,30 +175,30 @@ export const HospitalDetailPage = () => {
         {/* ================================================================= */}
         <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-md">
           {/* Header Banner Graphic / Cover */}
-          <div className="h-44 sm:h-52 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 relative p-6 flex flex-col justify-between text-white">
-            <div className="flex items-center justify-between z-10">
-              <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
+          <div className="min-h-[11rem] sm:min-h-[13rem] bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 relative p-4 sm:p-6 flex flex-col justify-between gap-4 text-white overflow-hidden">
+            <div className="flex items-center justify-between gap-2 flex-wrap z-10">
+              <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 max-w-full truncate">
                 {hospital.category || 'Multi-Speciality Healthcare Centre'}
               </span>
-              <span className="flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <span className="flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 Verified Hospital
               </span>
             </div>
 
-            <div className="z-10 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
+            <div className="z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm break-words">
                   {hospital.name}
                 </h1>
-                <p className="text-xs sm:text-sm text-blue-200 font-medium italic mt-0.5">
+                <p className="text-xs sm:text-sm text-blue-200 font-medium italic mt-0.5 line-clamp-2">
                   {hospital.tagline || 'Leading Patient-Centric Clinical Ecosystem'}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 font-black text-sm backdrop-blur-sm">
-                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+              <div className="flex items-center gap-2 shrink-0 self-start sm:self-end">
+                <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 font-black text-xs sm:text-sm backdrop-blur-sm whitespace-nowrap">
+                  <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
                   <span>{hospital.rating || 4.8}</span>
                   <span className="text-[10px] text-blue-200 font-normal">({hospital.reviews_count || 120} reviews)</span>
                 </div>
@@ -528,13 +529,9 @@ export const HospitalDetailPage = () => {
                         {doc.bio || `${docName} has over ${doc.experience_years || 5} years of specialized clinical experience at ${hospital.name}.`}
                       </p>
 
-                      {/* Doctor Details Bar: Fee, Modes, Next Available */}
+                      {/* Doctor Details Bar: Modes & Next Available (No fee displayed prior to payment) */}
                       <div className="p-3 bg-white rounded-xl border border-slate-200/80 space-y-2 text-xs">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                          <span className="text-slate-500 font-bold">Consultation Fee:</span>
-                          <span className="font-black text-slate-900 text-sm text-blue-700">₹{consultationFee}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="text-slate-500 font-bold">Consultation Modes:</span>
                           <div className="flex items-center gap-1">
                             <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200">
@@ -670,11 +667,8 @@ export const HospitalDetailPage = () => {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedDoctor(doctors[0] || null);
-                        setBookingModalOpen(true);
-                      }}
-                      className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-md transition"
+                      onClick={() => navigate(`/book-package/${off.id}`)}
+                      className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-md transition shrink-0"
                     >
                       Book Package
                     </button>

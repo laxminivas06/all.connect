@@ -37,6 +37,7 @@ import {
 export const BillingRevenuePage = () => {
   const [overviewData, setOverviewData] = useState(null);
   const [paymentsData, setPaymentsData] = useState(null);
+  const [gatewayPayments, setGatewayPayments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Active View Tab:
@@ -52,14 +53,36 @@ export const BillingRevenuePage = () => {
     setLoading(true);
     Promise.all([
       api.getAdminBillingOverview(),
-      api.getAdminBillingPayments()
+      api.getAdminBillingPayments(),
+      api.getAdminPayments().catch(() => [])
     ])
-      .then(([overviewRes, paymentsRes]) => {
+      .then(([overviewRes, paymentsRes, gwRes]) => {
         setOverviewData(overviewRes);
         setPaymentsData(paymentsRes);
+        setGatewayPayments(Array.isArray(gwRes) ? gwRes : []);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
+  };
+
+  const handleUpdateGatewayStatus = async (paymentId, newStatus) => {
+    try {
+      await api.updateAdminPaymentStatus(paymentId, { status: newStatus });
+      fetchData();
+    } catch (err) {
+      alert(err.message || 'Failed to update payment status');
+    }
+  };
+
+  const handleRefundGatewayPayment = async (paymentId) => {
+    if (!window.confirm('Initiate Razorpay refund for this transaction?')) return;
+    try {
+      const res = await api.refundAdminPayment(paymentId, { reason: 'Super Admin initiated refund' });
+      alert(res.message || 'Refund initiated via Razorpay');
+      fetchData();
+    } catch (err) {
+      alert(err.message || 'Razorpay refund failed');
+    }
   };
 
   useEffect(() => {
@@ -229,7 +252,7 @@ export const BillingRevenuePage = () => {
         <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wide block">Provider Business GMV</span>
           <p className="text-2xl font-black text-slate-800 mt-1">₹{(healthcare_ecosystem_gmv?.total_ecosystem_gmv || 10450)?.toLocaleString()}</p>
-          <span className="text-[10px] text-slate-400 font-medium block mt-1">Consultation fees + medicine sales</span>
+          <span className="text-[10px] text-slate-400 font-medium block mt-1">OPD consultation &amp; package bookings</span>
         </div>
 
       </div>
@@ -240,12 +263,12 @@ export const BillingRevenuePage = () => {
           { key: 'overview', label: 'Revenue Overview', icon: TrendingUp },
           { key: 'hospital', label: 'Hospital Payments', icon: Building2 },
           { key: 'clinic', label: 'Clinic Payments', icon: Stethoscope },
-          { key: 'pharmacy', label: 'Pharmacy Payments', icon: Pill },
           { key: 'transactions', label: 'Subscription Transactions', icon: CreditCard },
           { key: 'settled', label: `Settled (${summary.settled_count || 0})`, icon: CheckCircle2 },
           { key: 'pending', label: `Pending (${summary.pending_count || 0})`, icon: Clock },
           { key: 'outstanding', label: `Outstanding (${summary.overdue_count || 0})`, icon: AlertTriangle },
-          { key: 'history', label: 'Payment History', icon: History }
+          { key: 'history', label: 'Payment History', icon: History },
+          { key: 'gateway', label: `Online Gateway (${gatewayPayments.length})`, icon: CreditCard }
         ].map(tab => {
           const Icon = tab.icon;
           return (
@@ -505,6 +528,83 @@ export const BillingRevenuePage = () => {
           </table>
         </div>
       </div>
+
+      {/* Online Razorpay Gateway Payments Management (Super Admin) */}
+      {activeTab === 'gateway' && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-black text-slate-900">Razorpay Gateway Payment Records</h3>
+              <p className="text-xs text-slate-500">Manage online payments across Pending, Successful, Failed, and Refunded statuses.</p>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                  <th className="py-3 px-4">Payment ID</th>
+                  <th className="py-3 px-4">Payer</th>
+                  <th className="py-3 px-4">Description</th>
+                  <th className="py-3 px-4">Amount</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Manage Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {gatewayPayments.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-slate-400">No Razorpay gateway payments recorded yet.</td>
+                  </tr>
+                ) : (
+                  gatewayPayments.map((gp) => (
+                    <tr key={gp.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 font-mono font-bold text-blue-700">{gp.id}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-slate-900">{gp.payer_name}</div>
+                        <div className="text-[10px] text-slate-400">{gp.payer_email}</div>
+                      </td>
+                      <td className="py-3 px-4 text-slate-700">{gp.description}</td>
+                      <td className="py-3 px-4 font-black text-slate-900">₹{Number(gp.amount).toLocaleString()}</td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          gp.status === 'Successful' ? 'bg-emerald-50 text-emerald-700' :
+                          gp.status === 'Failed' ? 'bg-rose-50 text-rose-700' :
+                          gp.status === 'Refunded' ? 'bg-purple-50 text-purple-700' :
+                          'bg-amber-50 text-amber-700'
+                        }`}>
+                          {gp.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right space-x-2">
+                        {gp.status === 'Successful' && (
+                          <button
+                            type="button"
+                            onClick={() => handleRefundGatewayPayment(gp.id)}
+                            className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-[11px]"
+                          >
+                            Refund
+                          </button>
+                        )}
+                        <select
+                          value={gp.status}
+                          onChange={(e) => handleUpdateGatewayStatus(gp.id, e.target.value)}
+                          className="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-white"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Successful">Successful</option>
+                          <option value="Failed">Failed</option>
+                          <option value="Cancelled">Cancelled</option>
+                          <option value="Refunded">Refunded</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
     </div>
   );

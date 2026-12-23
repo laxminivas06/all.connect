@@ -267,18 +267,6 @@ export const SuperAdminOverview = () => {
           </Link>
         </div>
 
-        {/* Total Registered Pharmacies */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-amber-600">
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Pharmacies</span>
-            <Pill className="w-4 h-4" />
-          </div>
-          <p className="text-2xl font-black text-slate-900 mt-1">{kpis?.total_pharmacies || 0}</p>
-          <Link to="/dashboard/admin/pharmacies" className="text-[11px] font-semibold text-amber-600 hover:underline flex items-center gap-0.5 mt-1">
-            <span>Licences</span> <ChevronRight className="w-3 h-3" />
-          </Link>
-        </div>
-
         {/* Pending Verifications */}
         <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-sm">
           <div className="flex items-center justify-between text-amber-600">

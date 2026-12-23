@@ -35,7 +35,6 @@ export const MyAppointmentsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [appointments, setAppointments] = useState([]);
-  const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -56,7 +55,6 @@ export const MyAppointmentsPage = () => {
   const [detailsModalAppt, setDetailsModalAppt] = useState(null);
   const [rescheduleModalAppt, setRescheduleModalAppt] = useState(null);
   const [cancelModalAppt, setCancelModalAppt] = useState(null);
-  const [prescriptionModalData, setPrescriptionModalData] = useState(null);
 
   // Reschedule form state
   const [rescheduleDate, setRescheduleDate] = useState('');
@@ -106,7 +104,6 @@ export const MyAppointmentsPage = () => {
       if (user && user.role === 'patient') {
         const res = await api.getMyPatientData();
         setAppointments(res.appointments || []);
-        setPrescriptions(res.prescriptions || []);
       } else {
         const appts = await api.getAppointments();
         setAppointments(Array.isArray(appts) ? appts : []);
@@ -357,7 +354,7 @@ export const MyAppointmentsPage = () => {
               My Appointments
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
-              Track upcoming consultations, review past prescriptions, manage booking status, and reschedule appointments directly across all registered hospitals and clinics.
+              Track upcoming consultations, manage booking status, and reschedule appointments directly across all registered hospitals and clinics.
             </p>
           </div>
 
@@ -483,7 +480,6 @@ export const MyAppointmentsPage = () => {
                   const isCompleted = status === 'completed';
                   const isCancelled = status === 'cancelled';
                   const canModify = !isCompleted && !isCancelled;
-                  const hasIssuedRx = Boolean(getPrescriptionForAppt(appt));
 
                   const statusBadge = (() => {
                     switch (status) {
@@ -643,18 +639,6 @@ export const MyAppointmentsPage = () => {
                           >
                             <XCircle className="w-3.5 h-3.5 text-rose-600" />
                             <span>Cancel</span>
-                          </button>
-                        )}
-
-                        {/* View Prescription: ONLY for completed AND ONLY when doctor has actually issued a prescription */}
-                        {isCompleted && hasIssuedRx && (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenPrescription(appt)}
-                            className="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-xs transition flex items-center justify-center gap-1.5"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>View Prescription</span>
                           </button>
                         )}
                       </div>
@@ -945,106 +929,6 @@ export const MyAppointmentsPage = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* ------------------------------------------------------------- */}
-      {/* MODAL 4: VIEW DIGITAL PRESCRIPTION */}
-      {/* ------------------------------------------------------------- */}
-      {prescriptionModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-5 border border-slate-200 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-sm text-slate-900">Digital Medical Prescription</h3>
-                  <p className="text-[10px] text-slate-400 font-mono">RX: {prescriptionModalData.id}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setPrescriptionModalData(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs">
-              <div className="p-3 bg-slate-50 rounded-2xl flex justify-between items-center">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Attending Doctor</span>
-                  <span className="font-extrabold text-slate-900 text-sm">{prescriptionModalData.doctor_name}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Date of Consult</span>
-                  <span className="font-bold text-slate-700">{prescriptionModalData.consultation_date}</span>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-slate-400 font-bold block mb-1">Clinical Diagnosis:</span>
-                <p className="font-bold text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                  {prescriptionModalData.diagnosis}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-slate-400 font-bold block mb-1.5">Prescribed Medications:</span>
-                <div className="border border-slate-200 rounded-2xl overflow-hidden">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
-                      <tr>
-                        <th className="p-2.5">Medicine</th>
-                        <th className="p-2.5">Dosage</th>
-                        <th className="p-2.5">Frequency</th>
-                        <th className="p-2.5">Duration</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {prescriptionModalData.medicines?.map((m, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
-                          <td className="p-2.5 font-bold text-slate-900">{m.name}</td>
-                          <td className="p-2.5 text-slate-600">{m.dosage}</td>
-                          <td className="p-2.5 text-slate-600">{m.frequency}</td>
-                          <td className="p-2.5 text-slate-600">{m.duration}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {prescriptionModalData.advice && (
-                <div>
-                  <span className="text-slate-400 font-bold block mb-1">Doctor's Advice:</span>
-                  <p className="text-slate-700 bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-100 text-[11px]">
-                    {prescriptionModalData.advice}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center justify-center gap-1.5"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Print Rx</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPrescriptionModalData(null)}
-                className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs"
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}

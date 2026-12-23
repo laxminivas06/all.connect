@@ -48,8 +48,7 @@ export const Navbar = ({ onToggleSidebar }) => {
       patient: '/dashboard/patient',
       hospital: '/dashboard/hospital',
       clinic: '/dashboard/clinic',
-      doctor: '/dashboard/doctor',
-      pharmacy: '/dashboard/pharmacy'
+      doctor: '/dashboard/doctor'
     };
     return map[user.role] || '/';
   };

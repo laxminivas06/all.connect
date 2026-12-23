@@ -34,17 +34,17 @@ export const PatientAppLayout = ({
     } else if (path.startsWith('/my-doctors')) {
       computedTitle = 'My Doctors';
       computedShowBack = true;
-    } else if (path.startsWith('/prescriptions')) {
-      computedTitle = 'Digital Prescriptions';
-      computedShowBack = true;
     } else if (path.startsWith('/profile')) {
-      computedTitle = 'Health Profile';
+      computedTitle = 'My Profile & ID';
       computedShowBack = true;
     } else if (path.startsWith('/settings')) {
       computedTitle = 'Account Settings';
       computedShowBack = true;
     } else if (path.startsWith('/notifications')) {
       computedTitle = 'Notifications';
+      computedShowBack = true;
+    } else if (path.startsWith('/payments') || path.startsWith('/dashboard/patient/payments')) {
+      computedTitle = 'Payments & Receipts';
       computedShowBack = true;
     } else if (path.startsWith('/hospitals')) {
       computedTitle = 'Hospitals Directory';
@@ -60,6 +60,18 @@ export const PatientAppLayout = ({
       computedShowBack = true;
     } else if (path.startsWith('/doctors')) {
       computedTitle = 'Doctor Profile';
+      computedShowBack = true;
+    } else if (path.startsWith('/specialties')) {
+      computedTitle = 'Find Specialists';
+      computedShowBack = true;
+    } else if (path.startsWith('/book-package')) {
+      computedTitle = 'Book Health Package';
+      computedShowBack = true;
+    } else if (path.startsWith('/booking-confirmation')) {
+      computedTitle = 'Booking Confirmation';
+      computedShowBack = true;
+    } else if (path.startsWith('/packages')) {
+      computedTitle = 'Health Package';
       computedShowBack = true;
     } else {
       computedTitle = 'All.Connect';
@@ -80,16 +92,13 @@ export const PatientAppLayout = ({
     }
   }, [user, patientData]);
 
-  // Fallback patient object for Health ID card
+  // Fallback patient object for All.Connect Patient ID card
   const activePatient = patientData || {
-    id: user?.id || 'PT-GUEST',
-    patient_id: user?.patient_id || 'PT-DEFAULT',
+    id: user?.id || 'AC-PAT-000001',
+    patient_id: user?.patient_id || user?.entity_id || 'AC-PAT-000001',
     full_name: user?.name || user?.full_name || 'Verified Patient',
-    health_id: user?.health_id || 'HID-HYD-000000',
-    blood_group: user?.blood_group || 'B+',
-    phone: user?.phone || '9876543210',
-    age: user?.age || 32,
-    gender: user?.gender || 'Male'
+    phone: user?.phone || '',
+    gender: user?.gender || ''
   };
 
   return (

@@ -1,8 +1,14 @@
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, Depends, Query
-from database.db import find_all, find_one, insert, update
+from database.db import find_all, find_one, insert, update, load_table
 from services.auth_utils import get_current_user_payload, hash_password
+from services.doctor_identity import (
+    get_doctor_associations,
+    get_next_master_id,
+    generate_hospital_doctor_id,
+    resolve_doctor_for_org
+)
 from routes.admin import log_audit_event
 
 router = APIRouter(prefix="/api/doctors", tags=["Doctors"])
@@ -601,14 +607,80 @@ def list_doctors(
         results.append(d)
     return results
 
+@router.get("/available-at")
+def get_available_doctors_at(
+    date: str = Query(..., description="Appointment date YYYY-MM-DD"),
+    time: str = Query(..., description="Appointment slot e.g. 10:00 AM"),
+    specialty: Optional[str] = None
+):
+    try:
+        date_obj = datetime.strptime(date, "%Y-%m-%d")
+        day_name = date_obj.strftime("%A")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD.")
+
+    hospitals_map = {h["id"]: h for h in load_table("hospitals") if h.get("id")}
+    clinics_map = {c["id"]: c for c in load_table("clinics") if c.get("id")}
+    active_appts = find_all(
+        "appointments",
+        lambda a: a.get("appointment_date") == date and str(a.get("status", "")).lower() not in ["cancelled", "refunded"]
+    )
+
+    spec_q = (specialty or "").strip().lower()
+    raw_doctors = find_all("doctors", lambda d: d.get("is_active", True) or d.get("account_status") == "active")
+    available_results = []
+
+    for raw in raw_doctors:
+        d = normalize_doctor(raw)
+        if spec_q and spec_q != "all":
+            doc_spec = (d.get("specialization") or "").lower()
+            doc_dept = (d.get("department") or "").lower()
+            if spec_q not in doc_spec and doc_spec not in spec_q and spec_q not in doc_dept and doc_dept not in spec_q:
+                continue
+
+        on_leave, _, _, _ = is_doctor_on_leave(d, date)
+        if on_leave:
+            continue
+
+        avail_days = d.get("available_days") or ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        if day_name not in avail_days:
+            continue
+
+        doc_slots = d.get("available_slots") or ["09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "02:30 PM", "04:00 PM", "04:30 PM", "05:00 PM", "05:30 PM"]
+        if time not in doc_slots:
+            continue
+
+        org_id = d.get("organization_id") or ""
+        doc_day_appts = [
+            a for a in active_appts
+            if a.get("doctor_id") == d["id"] and (not org_id or a.get("organization_id") == org_id)
+        ]
+        max_cap = int(d.get("slot_limits") or d.get("max_daily_patients") or 20)
+        if len(doc_day_appts) >= max_cap:
+            continue
+        if any(a.get("appointment_time") == time for a in doc_day_appts):
+            continue
+
+        org = hospitals_map.get(org_id) or clinics_map.get(org_id) or {}
+        d["organization_name"] = org.get("name") or d.get("organization_name") or "Healthcare Facility"
+        d["organization_address"] = org.get("address") or ""
+        d["organization_area"] = org.get("area") or ""
+        available_results.append(d)
+
+    return available_results
+
+
 @router.get("/{doctor_id}")
-def get_doctor_profile(doctor_id: str):
-    raw_doc = find_one("doctors", lambda d: d.get("id") == doctor_id)
+def get_doctor_profile(doctor_id: str, organization_id: Optional[str] = None):
+    raw_doc, _ = resolve_doctor_for_org(doctor_id, organization_id)
+    if not raw_doc:
+        raw_doc = find_one("doctors", lambda d: d.get("id") == doctor_id)
     if not raw_doc:
         raise HTTPException(status_code=404, detail="Doctor not found")
     doc = normalize_doctor(raw_doc)
+    affiliations = get_doctor_associations(doc.get("doctor_master_id"))
 
-    org_id = doc.get("organization_id")
+    org_id = organization_id or doc.get("organization_id")
     org = None
     if org_id:
         if org_id.startswith("hosp"):
@@ -617,10 +689,15 @@ def get_doctor_profile(doctor_id: str):
             org = find_one("clinics", lambda c: c.get("id") == org_id)
 
     # Associated clinical services
-    services = find_all("services", lambda s: s.get("associated_doctor_id") == doctor_id or (s.get("organization_id") == org_id and s.get("department") == doc.get("department")))
+    services = find_all("services", lambda s: s.get("associated_doctor_id") == doc["id"] or (s.get("organization_id") == org_id and s.get("department") == doc.get("department")))
 
-    # Existing bookings to calculate actual available slots
-    appts = find_all("appointments", lambda a: a.get("doctor_id") == doctor_id and a.get("status") not in ["Cancelled", "Refunded"])
+    # Existing bookings to calculate actual available slots (strictly isolated to this doctor + org)
+    appts = find_all(
+        "appointments",
+        lambda a: a.get("doctor_id") == doc["id"]
+        and (not org_id or a.get("organization_id") == org_id)
+        and a.get("status") not in ["Cancelled", "Refunded"]
+    )
     booked_slots = set((a.get("appointment_date"), a.get("appointment_time")) for a in appts)
 
     # Generate next 7 days slot calendar
@@ -653,6 +730,7 @@ def get_doctor_profile(doctor_id: str):
     return {
         "doctor": doc,
         "organization": org,
+        "affiliations": affiliations,
         "services": services,
         "slot_calendar": slot_calendar
     }
@@ -900,13 +978,23 @@ def get_doctor_dashboard_overview(current_user: Dict[str, Any] = Depends(get_cur
         raise HTTPException(status_code=403, detail="Doctor dashboard permission required")
 
     doc_id = current_user.get("entity_id") or "doc-001"
+    active_org_id = current_user.get("organization_id")
     raw_doc = find_one("doctors", lambda d: d.get("id") == doc_id)
     if not raw_doc:
         raw_doc = find_one("doctors", lambda d: d.get("id") == "doc-001")
         doc_id = raw_doc["id"]
     doctor = normalize_doctor(raw_doc)
+    effective_org_id = active_org_id or doctor.get("organization_id")
+    hospital_associations = get_doctor_associations(doctor.get("doctor_master_id") or current_user.get("doctor_master_id"))
 
-    all_doc_appts = find_all("appointments", lambda a: a.get("doctor_id") == doc_id)
+    all_doc_appts = find_all(
+        "appointments",
+        lambda a: (
+            a.get("doctor_id") == doc_id
+            or (doctor.get("hospital_doctor_id") and a.get("hospital_doctor_id") == doctor.get("hospital_doctor_id"))
+        )
+        and (not effective_org_id or a.get("organization_id") == effective_org_id)
+    )
     today_str = datetime.now().strftime("%Y-%m-%d")
 
     today_appts = [a for a in all_doc_appts if a.get("appointment_date") == today_str]
@@ -933,45 +1021,46 @@ def get_doctor_dashboard_overview(current_user: Dict[str, Any] = Depends(get_cur
     cancelled_all = [a for a in all_doc_appts if a.get("status") in ["Cancelled", "cancelled"]]
     upcoming_all = [a for a in all_doc_appts if a.get("appointment_date") >= today_str and a.get("status") not in ["Completed", "Cancelled", "cancelled", "Refunded"]]
 
-    prescriptions = find_all("prescriptions", lambda p: p.get("doctor_id") == doc_id)
     unique_patients = len(set(a.get("patient_id") for a in all_doc_appts if a.get("patient_id")))
 
-    # Retrieve patient records for doctor's patients
+    # Retrieve patient booking records for doctor's patients (booking info only)
     patient_ids = set(a.get("patient_id") for a in all_doc_appts if a.get("patient_id"))
     all_patients = find_all("patients", lambda p: p.get("patient_id") in patient_ids or p.get("id") in patient_ids)
     
     enriched_patients = []
     for p in all_patients:
         p_appts = [a for a in all_doc_appts if a.get("patient_id") == p.get("patient_id") or a.get("patient_id") == p.get("id")]
-        p_rx = [rx for rx in prescriptions if rx.get("patient_id") == p.get("patient_id") or rx.get("patient_id") == p.get("id")]
         latest_appt = sorted(p_appts, key=lambda x: x.get("appointment_date", ""), reverse=True)[0] if p_appts else None
         enriched_patients.append({
-            **p,
+            "id": p.get("id") or p.get("patient_id"),
+            "patient_id": p.get("patient_id") or p.get("id"),
+            "full_name": p.get("full_name") or p.get("name"),
+            "gender": p.get("gender"),
+            "age": p.get("age"),
+            "phone": p.get("phone") or p.get("mobile"),
+            "email": p.get("email"),
             "total_visits": len(p_appts),
-            "latest_appointment": latest_appt,
-            "prescriptions_count": len(p_rx),
-            "recent_prescription": p_rx[0] if p_rx else None
+            "latest_appointment": latest_appt
         })
 
     return {
         "doctor": doctor,
+        "hospital_associations": hospital_associations,
         "kpis": {
             "total_appointments": len(all_doc_appts),
             "today_appointments": len(today_appts),
             "patients_waiting_outside": len(waiting_outside),
             "patients_in_consultation": len(in_consult),
             "completed_consultations": len(completed_all),
-            "total_patients_treated": max(unique_patients, len(completed_all), 18),
+            "total_patients_treated": max(unique_patients, len(completed_all)),
             "cancelled_appointments": len(cancelled_all),
             "upcoming_appointments": len(upcoming_all),
             "today_appointments_count": len(today_appts),
             "waiting_queue_count": len(waiting_outside),
-            "in_consultation_count": len(in_consult),
-            "prescriptions_issued": len(prescriptions)
+            "in_consultation_count": len(in_consult)
         },
         "today_queue": today_queue,
         "patients": enriched_patients,
-        "recent_prescriptions": sorted(prescriptions, key=lambda x: x.get("created_at", ""), reverse=True)[:10],
         "all_appointments": sorted(all_doc_appts, key=lambda x: (x.get("appointment_date", ""), x.get("appointment_time", "")), reverse=True)
     }
 
@@ -995,16 +1084,56 @@ def create_organization_doctor(
         raise HTTPException(status_code=400, detail=f"Doctor limit ({doc_limit}) reached for your current subscription. Please upgrade.")
 
     docs = find_all("doctors")
+    masters = load_table("doctor_masters")
+    assocs = load_table("doctor_hospital_associations")
+
+    req_master_id = (payload.get("doctor_master_id") or "").strip()
+    req_reg = (payload.get("medical_registration_number") or "").strip()
+    req_email = (payload.get("email") or "").strip().lower()
+
+    existing_master = None
+    for m in masters:
+        if req_master_id and m.get("doctor_master_id") == req_master_id:
+            existing_master = m
+            break
+        if req_reg and (m.get("medical_registration_number") or "").strip().lower() == req_reg.lower():
+            existing_master = m
+            break
+        if req_email and (m.get("email") or "").strip().lower() == req_email:
+            existing_master = m
+            break
+
+    if existing_master:
+        doctor_master_id = existing_master["doctor_master_id"]
+        duplicate_assoc = next(
+            (a for a in assocs if a.get("doctor_master_id") == doctor_master_id and a.get("organization_id") == org_id),
+            None
+        )
+        if duplicate_assoc:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Doctor {existing_master.get('name')} ({doctor_master_id}) is already associated with this hospital ({duplicate_assoc.get('hospital_doctor_id')})."
+            )
+    else:
+        doctor_master_id = get_next_master_id(masters)
+
     next_num = len(docs) + 1
     new_doc_id = f"doc-{next_num:03d}"
+    while any(d.get("id") == new_doc_id for d in docs):
+        next_num += 1
+        new_doc_id = f"doc-{next_num:03d}"
 
-    doc_name = payload.get("name", "Dr. Specialist")
+    org_name = org.get("name", "Medical Centre") if org else "Medical Centre"
+    hospital_doctor_id = generate_hospital_doctor_id(org_id, org_name, assocs)
+
+    doc_name = payload.get("name") or (existing_master.get("name") if existing_master else "Dr. Specialist")
     if not doc_name.startswith("Dr."):
         doc_name = f"Dr. {doc_name}"
 
-    email = payload.get("email") or f"{new_doc_id}@{org_id}.health"
-    phone = payload.get("phone") or payload.get("contact_number", "+91 98490 00000")
+    email = req_email or (existing_master.get("email") if existing_master else "") or f"{new_doc_id}@{org_id}.health"
+    phone = payload.get("phone") or payload.get("contact_number") or (existing_master.get("phone") if existing_master else "+91 98490 00000")
     password = payload.get("password") or "Doctor@123"
+    reg_number = req_reg or (existing_master.get("medical_registration_number") if existing_master else f"TSMC-{next_num:05d}")
 
     keywords_raw = payload.get("medical_keywords", [])
     if isinstance(keywords_raw, str):
@@ -1027,16 +1156,18 @@ def create_organization_doctor(
 
     record = {
         "id": new_doc_id,
+        "doctor_master_id": doctor_master_id,
+        "hospital_doctor_id": hospital_doctor_id,
         "name": doc_name,
         "full_name": doc_name,
-        "profile_photo_url": payload.get("profile_photo_url") or "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80",
-        "qualifications": payload.get("qualifications", "MBBS, MD"),
-        "specialization": payload.get("specialization", "General Medicine"),
-        "department": payload.get("department", payload.get("specialization", "General Medicine")),
-        "medical_registration_number": payload.get("medical_registration_number", f"TSMC-{next_num:05d}"),
-        "experience_years": int(payload.get("experience_years", 5)),
+        "profile_photo_url": payload.get("profile_photo_url") or (existing_master.get("profile_photo_url") if existing_master else None) or "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80",
+        "qualifications": payload.get("qualifications") or (existing_master.get("qualifications") if existing_master else "MBBS, MD"),
+        "specialization": payload.get("specialization") or (existing_master.get("specialization") if existing_master else "General Medicine"),
+        "department": payload.get("department", payload.get("specialization", existing_master.get("specialization", "General Medicine") if existing_master else "General Medicine")),
+        "medical_registration_number": reg_number,
+        "experience_years": int(payload.get("experience_years", existing_master.get("experience_years", 5) if existing_master else 5)),
         "organization_id": org_id,
-        "organization_name": org.get("name", "Medical Centre") if org else "Medical Centre",
+        "organization_name": org_name,
         "consultation_fee": float(payload.get("consultation_fee", 600)),
         "medical_keywords": keywords,
         "conditions_treated": conditions,
@@ -1063,33 +1194,76 @@ def create_organization_doctor(
     }
     insert("doctors", record)
 
-    # Create secure login account with PBKDF2 hash
-    user_id = f"usr-doc-{next_num:03d}"
-    username = email.split("@")[0].lower()
-    insert("users", {
-        "id": user_id,
-        "username": username,
-        "email": email,
-        "role": "doctor",
-        "full_name": doc_name,
-        "hashed_password": hash_password(password),
+    if not existing_master:
+        insert("doctor_masters", {
+            "doctor_master_id": doctor_master_id,
+            "name": doc_name,
+            "full_name": doc_name,
+            "email": email,
+            "phone": phone,
+            "qualifications": record["qualifications"],
+            "specialization": record["specialization"],
+            "medical_registration_number": reg_number,
+            "experience_years": record["experience_years"],
+            "profile_photo_url": record["profile_photo_url"],
+            "bio": record["bio"],
+            "is_active": True,
+            "created_at": datetime.now().isoformat()
+        })
+
+    insert("doctor_hospital_associations", {
+        "id": f"assoc-{doctor_master_id.lower()}-{org_id}",
+        "doctor_master_id": doctor_master_id,
+        "hospital_doctor_id": hospital_doctor_id,
         "organization_id": org_id,
-        "entity_id": new_doc_id,
+        "organization_name": org_name,
+        "doctor_profile_id": new_doc_id,
+        "consultation_fee": record["consultation_fee"],
+        "available_days": record["available_days"],
+        "working_hours": record["working_hours"],
+        "permissions": ["appointments", "queue", "availability", "leave", "profile"],
         "is_active": True,
         "created_at": datetime.now().isoformat()
     })
 
+    # Reuse existing doctor login account if already registered; never create duplicate doctor accounts
+    existing_user = find_one("users", lambda u: u.get("role") == "doctor" and (
+        u.get("doctor_master_id") == doctor_master_id
+        or (u.get("email") or "").strip().lower() == email.lower()
+    ))
+    if existing_user:
+        username = existing_user.get("username")
+    else:
+        user_id = f"usr-doc-{next_num:03d}"
+        username = email.split("@")[0].lower()
+        insert("users", {
+            "id": user_id,
+            "username": username,
+            "email": email,
+            "role": "doctor",
+            "full_name": doc_name,
+            "hashed_password": hash_password(password),
+            "organization_id": org_id,
+            "entity_id": new_doc_id,
+            "doctor_master_id": doctor_master_id,
+            "hospital_doctor_id": hospital_doctor_id,
+            "is_active": True,
+            "created_at": datetime.now().isoformat()
+        })
+
     log_audit_event(
         actor=current_user.get("role", "organization"),
         action="DOCTOR_CREATED",
-        target=f"{new_doc_id} ({doc_name})",
+        target=f"{doctor_master_id} / {hospital_doctor_id} ({doc_name})",
         category="Doctor Management",
-        detail=f"Created doctor {doc_name} with registration #{record['medical_registration_number']} in {record['organization_name']}"
+        detail=f"Registered doctor {doc_name} (Master: {doctor_master_id}, Hospital ID: {hospital_doctor_id}) in {record['organization_name']}"
     )
 
     return {
-        "message": f"Doctor {doc_name} successfully registered with ID {new_doc_id}",
+        "message": f"Doctor {doc_name} successfully registered (Master ID: {doctor_master_id}, Hospital ID: {hospital_doctor_id})",
         "doctor": record,
+        "doctor_master_id": doctor_master_id,
+        "hospital_doctor_id": hospital_doctor_id,
         "account": {"username": username, "email": email}
     }
 

@@ -1,3 +1,4 @@
+import math
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, Depends
@@ -7,11 +8,21 @@ from routes.admin import log_audit_event
 
 router = APIRouter(prefix="/api/clinics", tags=["Clinics"])
 
+def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    r = 6371.0
+    dlat = math.radians(lat2 - lat1)
+    dlng = math.radians(lng2 - lng1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlng / 2) ** 2
+    return round(2 * r * math.asin(math.sqrt(a)), 2)
+
 @router.get("")
 def list_clinics(
     area: Optional[str] = None,
     department: Optional[str] = None,
-    search: Optional[str] = None
+    search: Optional[str] = None,
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
+    radius_km: Optional[float] = None
 ):
     clinics = find_all("clinics", lambda c: c.get("publishing_status") == "published")
     results = []
@@ -27,6 +38,13 @@ def list_clinics(
             area_match = q in c.get("area", "").lower()
             if not (name_match or dept_match or area_match):
                 continue
+
+        distance_km = None
+        coords = c.get("coordinates") or {}
+        if lat is not None and lng is not None and coords.get("lat") is not None and coords.get("lng") is not None:
+            distance_km = _haversine_km(lat, lng, float(coords["lat"]), float(coords["lng"]))
+            if radius_km is not None and distance_km > radius_km:
+                continue
         
         docs = find_all("doctors", lambda d: d.get("organization_id") == c["id"])
         offers = find_all("offers", lambda o: o.get("organization_id") == c["id"] and o.get("workflow_status") == "published")
@@ -34,8 +52,11 @@ def list_clinics(
             **c,
             "doctors_count": len(docs),
             "offers_count": len(offers),
-            "offers": offers[:2]
+            "offers": offers[:2],
+            "distance_km": distance_km
         })
+    if lat is not None and lng is not None:
+        results.sort(key=lambda item: item["distance_km"] if item["distance_km"] is not None else 99999)
     return results
 
 @router.get("/{clinic_id}")

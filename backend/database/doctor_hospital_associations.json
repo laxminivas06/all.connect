@@ -1,0 +1,337 @@
+[
+  {
+    "id": "assoc-doc-m001-hosp-001",
+    "doctor_master_id": "DOC-M001",
+    "hospital_doctor_id": "DOC-Y001",
+    "organization_id": "hosp-001",
+    "organization_name": "Yashoda Super Speciality Hospital",
+    "doctor_profile_id": "doc-001",
+    "consultation_fee": 800.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-05T09:00:00"
+  },
+  {
+    "id": "assoc-doc-m002-hosp-002",
+    "doctor_master_id": "DOC-M002",
+    "hospital_doctor_id": "DOC-A001",
+    "organization_id": "hosp-002",
+    "organization_name": "Apollo Reach Multi-Speciality Hospital",
+    "doctor_profile_id": "doc-002",
+    "consultation_fee": 600.0,
+    "available_days": [
+      "Monday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-05T10:00:00"
+  },
+  {
+    "id": "assoc-doc-m003-hosp-003",
+    "doctor_master_id": "DOC-M003",
+    "hospital_doctor_id": "DOC-K001",
+    "organization_id": "hosp-003",
+    "organization_name": "KIMS Health City",
+    "doctor_profile_id": "doc-003",
+    "consultation_fee": 900.0,
+    "available_days": [
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-05T11:00:00"
+  },
+  {
+    "id": "assoc-doc-m004-hosp-001",
+    "doctor_master_id": "DOC-M004",
+    "hospital_doctor_id": "DOC-Y002",
+    "organization_id": "hosp-001",
+    "organization_name": "Yashoda Super Speciality Hospital",
+    "doctor_profile_id": "doc-004",
+    "consultation_fee": 850.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Thursday",
+      "Friday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-05T12:00:00"
+  },
+  {
+    "id": "assoc-doc-m005-clinic-001",
+    "doctor_master_id": "DOC-M005",
+    "hospital_doctor_id": "DOC-M001",
+    "organization_id": "clinic-001",
+    "organization_name": "MedPlus Care Family Clinic",
+    "doctor_profile_id": "doc-005",
+    "consultation_fee": 450.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-06T09:00:00"
+  },
+  {
+    "id": "assoc-doc-m006-clinic-004",
+    "doctor_master_id": "DOC-M006",
+    "hospital_doctor_id": "DOC-B001",
+    "organization_id": "clinic-004",
+    "organization_name": "Begumpet Diabetes & Heart Care Centre",
+    "doctor_profile_id": "doc-006",
+    "consultation_fee": 650.0,
+    "available_days": [
+      "Monday",
+      "Wednesday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-06T10:00:00"
+  },
+  {
+    "id": "assoc-doc-m007-hosp-004",
+    "doctor_master_id": "DOC-M007",
+    "hospital_doctor_id": "DOC-S001",
+    "organization_id": "hosp-004",
+    "organization_name": "Sunshine Bone & Joint Institute",
+    "doctor_profile_id": "doc-007",
+    "consultation_fee": 750.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-06T11:00:00"
+  },
+  {
+    "id": "assoc-doc-m008-hosp-005",
+    "doctor_master_id": "DOC-M008",
+    "hospital_doctor_id": "DOC-L001",
+    "organization_id": "hosp-005",
+    "organization_name": "LifeLine MedCity Multi-Speciality",
+    "doctor_profile_id": "doc-009",
+    "consultation_fee": 600.0,
+    "available_days": [
+      "Monday",
+      "Wednesday",
+      "Thursday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-07T11:00:00"
+  },
+  {
+    "id": "assoc-doc-m009-clinic-002",
+    "doctor_master_id": "DOC-M009",
+    "hospital_doctor_id": "DOC-S002",
+    "organization_id": "clinic-002",
+    "organization_name": "Sri Balaji Polyclinic & Daycare",
+    "doctor_profile_id": "doc-010",
+    "consultation_fee": 500.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-08T09:00:00"
+  },
+  {
+    "id": "assoc-doc-m010-clinic-003",
+    "doctor_master_id": "DOC-M010",
+    "hospital_doctor_id": "DOC-T001",
+    "organization_id": "clinic-003",
+    "organization_name": "Tarnaka Diagnostic & Family Clinic",
+    "doctor_profile_id": "doc-011",
+    "consultation_fee": 400.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-08T10:30:00"
+  },
+  {
+    "id": "assoc-doc-m011-clinic-005",
+    "doctor_master_id": "DOC-M011",
+    "hospital_doctor_id": "DOC-N001",
+    "organization_id": "clinic-005",
+    "organization_name": "Nacharam Polyclinic & Child Care",
+    "doctor_profile_id": "doc-013",
+    "consultation_fee": 450.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-09T09:00:00"
+  },
+  {
+    "id": "assoc-doc-m012-hosp-002",
+    "doctor_master_id": "DOC-M012",
+    "hospital_doctor_id": "DOC-A002",
+    "organization_id": "hosp-002",
+    "organization_name": "Apollo Reach Multi-Speciality Hospital",
+    "doctor_profile_id": "doc-014",
+    "consultation_fee": 700.0,
+    "available_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Friday"
+    ],
+    "working_hours": "09:30 AM - 05:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-01-09T11:00:00"
+  },
+  {
+    "id": "assoc-doc-m001-hosp-002",
+    "doctor_master_id": "DOC-M001",
+    "hospital_doctor_id": "DOC-A003",
+    "organization_id": "hosp-002",
+    "organization_name": "Apollo Reach Multi-Speciality Hospital",
+    "doctor_profile_id": "doc-001-apollo",
+    "consultation_fee": 950,
+    "available_days": [
+      "Tuesday",
+      "Thursday",
+      "Saturday"
+    ],
+    "working_hours": "10:00 AM - 06:30 PM",
+    "permissions": [
+      "appointments",
+      "queue",
+      "availability",
+      "leave",
+      "profile"
+    ],
+    "is_active": true,
+    "created_at": "2026-12-23T09:19:08.336480"
+  }
+]

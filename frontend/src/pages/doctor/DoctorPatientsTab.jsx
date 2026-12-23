@@ -295,65 +295,37 @@ export const DoctorPatientsTab = ({ data, onSelectPatient }) => {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-            <button
-              type="button"
-              onClick={handlePrintOrDownloadReport}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm flex items-center gap-2 transition"
-              title="Generate downloadable patient clinical report"
-            >
-              <FileDown className="w-4 h-4" />
-              <span>Download Patient Report</span>
-            </button>
-            <button
-              type="button"
-              onClick={handlePrintOrDownloadReport}
-              className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition"
-              title="Print Clinical Record"
-            >
-              <Printer className="w-4 h-4" />
-            </button>
+            <span className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+              Booking Profile Only
+            </span>
           </div>
         </div>
 
         {/* Top Demographics Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Universal Health ID</span>
-            <span className="font-mono font-bold text-blue-700 text-xs sm:text-sm">{healthId}</span>
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">All.Connect Patient ID</span>
+            <span className="font-mono font-bold text-blue-700 text-xs sm:text-sm">{patientId}</span>
           </div>
           <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">Age & Gender</span>
             <span className="font-bold text-slate-800 text-xs sm:text-sm">{patientAge} • {patientGender}</span>
           </div>
           <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Blood Group</span>
-            <span className="font-extrabold text-rose-600 text-xs sm:text-sm">{bloodGroup}</span>
-          </div>
-          <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">Telephone</span>
             <span className="font-bold text-slate-800 text-xs truncate block">{phone}</span>
           </div>
           <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Consent Status</span>
-            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 text-xs mt-0.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Authorized</span>
-            </span>
-          </div>
-          <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Consultations</span>
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Appointments</span>
             <span className="font-extrabold text-blue-700 text-xs sm:text-sm">{appointmentsList.length} Visits</span>
           </div>
         </div>
 
-        {/* Sectional Switcher (Requirement 2: Integrated Patient Medical Records) */}
+        {/* Sectional Switcher (Booking Info & Appointments Only) */}
         <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar">
           {[
-            { id: 'info', label: 'Patient Information', icon: User },
-            { id: 'medical', label: 'Medical History & Allergies', icon: Heart },
-            { id: 'appointments', label: `Appointments (${appointmentsList.length})`, icon: Calendar },
-            { id: 'prescriptions', label: `Prescriptions (${prescriptionsList.length})`, icon: Pill },
-            { id: 'reports', label: `Diagnostic Reports (${medicalRecordsList.length})`, icon: FileText }
+            { id: 'info', label: 'Patient Booking Info', icon: User },
+            { id: 'appointments', label: `Appointments (${appointmentsList.length})`, icon: Calendar }
           ].map((sec) => {
             const Icon = sec.icon;
             const isActive = activeDetailsSection === sec.id;
@@ -531,8 +503,7 @@ export const DoctorPatientsTab = ({ data, onSelectPatient }) => {
                     </div>
 
                     <div className="sm:text-right">
-                      <span className="font-bold text-slate-900 block">₹{a.consultation_fee || 500}</span>
-                      <span className="text-[10px] text-emerald-600 font-semibold">{a.payment_status || 'Settled'}</span>
+                      <span className="text-[10px] text-slate-500 font-semibold">{a.appointment_id || a.id}</span>
                     </div>
                   </div>
                 ))}

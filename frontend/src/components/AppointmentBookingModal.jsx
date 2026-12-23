@@ -983,7 +983,7 @@ const AppointmentBookingModalContent = ({
                               {dailySlotsData.date} at {selectedSlot} • {consultationMode}
                             </p>
                             <p className="text-[11px] text-slate-500">
-                              Est. Token: <span className="font-bold text-blue-600">T-0{(dailySlotsData.booked_count || 0) + 1}</span> • Fee: <span className="font-bold text-slate-900">₹{selectedDoctor?.consultation_fee || 600}</span>
+                              Est. Token: <span className="font-bold text-blue-600">T-0{(dailySlotsData.booked_count || 0) + 1}</span> • Fee calculated at final payment
                             </p>
                           </div>
                         </div>
@@ -1029,17 +1029,9 @@ const AppointmentBookingModalContent = ({
                   <span className="text-slate-500">Date & Slot:</span>
                   <span className="font-extrabold text-slate-900">{priceQuote.appointment_date} at {priceQuote.appointment_time}</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-200 pb-2">
-                  <span className="text-slate-500">Consultation Fee:</span>
-                  <span className="font-extrabold text-slate-900">₹{priceQuote.consultation_fee}</span>
-                </div>
-                <div className="flex justify-between border-b border-slate-200 pb-2">
-                  <span className="text-slate-500">Additional Service Charges:</span>
-                  <span className="font-semibold text-emerald-600">₹{priceQuote.additional_charges}</span>
-                </div>
-                <div className="flex justify-between pt-1 text-sm font-black text-slate-900">
-                  <span>Total Payable Amount:</span>
-                  <span className="text-blue-700 text-base">₹{priceQuote.total_payable}</span>
+                <div className="flex justify-between pt-1 text-xs font-semibold text-slate-600">
+                  <span>Payment:</span>
+                  <span className="text-blue-700 font-bold">Consultation fee calculated at final payment step</span>
                 </div>
               </div>
 
@@ -1135,20 +1127,9 @@ const AppointmentBookingModalContent = ({
                   </div>
                 </div>
 
-                {/* Price Breakdown */}
-                <div className="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Consultation Fee:</span>
-                    <span className="font-bold text-slate-800">₹{priceQuote?.consultation_fee || 600}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>Service Charges:</span>
-                    <span className="font-bold text-emerald-600">₹{priceQuote?.additional_charges || 0}</span>
-                  </div>
-                  <div className="flex justify-between pt-1.5 border-t border-slate-100 font-black text-slate-900 text-sm">
-                    <span>Total Payable:</span>
-                    <span className="text-blue-700 text-base">₹{priceQuote?.total_payable || priceQuote?.consultation_fee || 600}</span>
-                  </div>
+                {/* Price Note */}
+                <div className="bg-white p-3 rounded-xl border border-slate-200/80 text-[11px] text-slate-600 font-semibold">
+                  Consultation fee will be displayed on the final payment screen.
                 </div>
               </div>
 
@@ -1273,10 +1254,6 @@ const AppointmentBookingModalContent = ({
                     <div className="flex justify-between">
                       <span className="text-slate-500">Schedule:</span>
                       <span className="font-bold text-slate-800">{successData.appointment_date} at {successData.appointment_time}</span>
-                    </div>
-                    <div className="flex justify-between pt-2 border-t border-slate-200 font-black text-slate-900 text-sm">
-                      <span>Total Payable:</span>
-                      <span className="text-blue-700 text-base">₹{successData.consultation_fee || priceQuote?.total_payable || 600}</span>
                     </div>
                   </div>
 

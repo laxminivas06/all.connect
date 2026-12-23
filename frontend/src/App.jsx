@@ -12,18 +12,24 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { BookOpdPage } from './pages/BookOpdPage';
 import { DoctorDetailPage } from './pages/DoctorDetailPage';
+import { SpecialtyDoctorsPage } from './pages/SpecialtyDoctorsPage';
+import { PackageDetailPage } from './pages/PackageDetailPage';
 import { HospitalsListPage } from './pages/HospitalsListPage';
 import { HospitalDetailPage } from './pages/HospitalDetailPage';
 import { ClinicsListPage } from './pages/ClinicsListPage';
 import { ClinicDetailPage } from './pages/ClinicDetailPage';
-import { PharmacySearchPage } from './pages/PharmacySearchPage';
 import { OffersPage } from './pages/OffersPage';
+import { PaymentCheckoutPage } from './pages/PaymentCheckoutPage';
+import { PaymentSuccessPage } from './pages/PaymentSuccessPage';
+import { PaymentFailurePage } from './pages/PaymentFailurePage';
+import { BookPackagePage } from './pages/BookPackagePage';
+import { BookingConfirmationPage } from './pages/BookingConfirmationPage';
 import { VerifyPatientPage } from './pages/patient/VerifyPatientPage';
 import { MyDoctorsPage } from './pages/patient/MyDoctorsPage';
 import { MyAppointmentsPage } from './pages/patient/MyAppointmentsPage';
-import { PrescriptionsPage } from './pages/patient/PrescriptionsPage';
 import { NotificationsPage } from './pages/patient/NotificationsPage';
 import { PatientSettingsPage } from './pages/patient/PatientSettingsPage';
+import { PatientPaymentsPage } from './pages/patient/PatientPaymentsPage';
 
 // Dashboards
 import { PatientDashboard } from './pages/patient/PatientDashboard';
@@ -31,7 +37,6 @@ import { PatientPortalPage } from './pages/patient/PatientPortalPage';
 import { HospitalDashboard } from './pages/hospital/HospitalDashboard';
 import { ClinicDashboard } from './pages/clinic/ClinicDashboard';
 import { DoctorDashboard } from './pages/doctor/DoctorDashboard';
-import { PharmacyDashboard } from './pages/pharmacy/PharmacyDashboard';
 import { SuperAdminRouter } from './pages/admin/SuperAdminRouter';
 
 // Role Protected Route Component for Hospital Admin, Clinic Admin, Doctor, Pharmacy, Super Admin (Strictly Desktop Website Layout)
@@ -129,6 +134,9 @@ export default function App() {
             <Route path="/" element={<LandingPageRoute />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/payment" element={<PaymentCheckoutPage />} />
+            <Route path="/payment/success" element={<PaymentSuccessPage />} />
+            <Route path="/payment/failure" element={<PaymentFailurePage />} />
 
             {/* Patient Portal (Mobile App Experience Layout) */}
             <Route
@@ -164,18 +172,18 @@ export default function App() {
               }
             />
             <Route
-              path="/dashboard/patient/prescriptions"
-              element={
-                <PatientAppLayout title="Prescriptions">
-                  <PrescriptionsPage />
-                </PatientAppLayout>
-              }
-            />
-            <Route
               path="/dashboard/patient/notifications"
               element={
                 <PatientAppLayout title="Notifications">
                   <NotificationsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/dashboard/patient/payments"
+              element={
+                <PatientAppLayout title="Payments & Receipts">
+                  <PatientPaymentsPage />
                 </PatientAppLayout>
               }
             />
@@ -222,18 +230,18 @@ export default function App() {
               }
             />
             <Route
-              path="/prescriptions"
-              element={
-                <PatientAppLayout title="Prescriptions">
-                  <PrescriptionsPage />
-                </PatientAppLayout>
-              }
-            />
-            <Route
               path="/notifications"
               element={
                 <PatientAppLayout title="Notifications">
                   <NotificationsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/payments"
+              element={
+                <PatientAppLayout title="Payments & Receipts">
+                  <PatientPaymentsPage />
                 </PatientAppLayout>
               }
             />
@@ -302,6 +310,14 @@ export default function App() {
               }
             />
             <Route
+              path="/specialties/:specialty"
+              element={
+                <PatientAppLayout title="Specialists">
+                  <SpecialtyDoctorsPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
               path="/doctors/:id"
               element={
                 <PatientAppLayout title="Doctor Profile">
@@ -310,10 +326,26 @@ export default function App() {
               }
             />
             <Route
-              path="/pharmacy-search"
+              path="/packages/:id"
               element={
-                <PatientAppLayout title="Medicines & Quotes">
-                  <PharmacySearchPage />
+                <PatientAppLayout title="Health Package">
+                  <PackageDetailPage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/book-package/:id"
+              element={
+                <PatientAppLayout title="Book Health Package">
+                  <BookPackagePage />
+                </PatientAppLayout>
+              }
+            />
+            <Route
+              path="/booking-confirmation"
+              element={
+                <PatientAppLayout title="Booking Confirmation">
+                  <BookingConfirmationPage />
                 </PatientAppLayout>
               }
             />
@@ -356,14 +388,6 @@ export default function App() {
               element={
                 <ProtectedDashboardLayout requiredRole="doctor">
                   <DoctorDashboard />
-                </ProtectedDashboardLayout>
-              }
-            />
-            <Route
-              path="/dashboard/pharmacy/*"
-              element={
-                <ProtectedDashboardLayout requiredRole="pharmacy">
-                  <PharmacyDashboard />
                 </ProtectedDashboardLayout>
               }
             />

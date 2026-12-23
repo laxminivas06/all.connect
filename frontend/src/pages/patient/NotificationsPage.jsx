@@ -73,7 +73,8 @@ export const NotificationsPage = () => {
 
   const filtered = notifications.filter((n) => {
     if (activeFilter === 'unread') return !n.is_read;
-    if (activeFilter === 'appointment') return n.type === 'appointment' || String(n.title).toLowerCase().includes('appointment');
+    if (activeFilter === 'appointment') return n.type === 'appointment' || n.type === 'booking' || String(n.title).toLowerCase().includes('appointment');
+    if (activeFilter === 'promotional') return n.type === 'offer' || n.type === 'promotion' || n.type === 'promotional' || n.type === 'nearby_offer';
     return true;
   });
 
@@ -93,7 +94,7 @@ export const NotificationsPage = () => {
               Notifications
             </h1>
             <p className="text-xs sm:text-sm text-slate-500">
-              Real-time updates regarding appointment confirmations, schedule updates, digital prescriptions, and health alerts.
+              Real-time updates regarding appointment confirmations, live queue updates, and nearby hospital offers.
             </p>
           </div>
 

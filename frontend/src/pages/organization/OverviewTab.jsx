@@ -223,7 +223,7 @@ export const OverviewTab = ({
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-black text-slate-900">₹{kpis.today_collection || 0}</span>
-            <span className="text-[10px] font-bold text-emerald-600">Cash/UPI</span>
+            <span className="text-[10px] font-bold text-emerald-600">Online / UPI</span>
           </div>
         </div>
 

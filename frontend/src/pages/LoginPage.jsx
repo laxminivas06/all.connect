@@ -16,13 +16,14 @@ import {
 } from 'lucide-react';
 
 export const LoginPage = () => {
-  const { login, loginAs } = useAuth();
+  const { login, loginAs, selectDoctorHospital } = useAuth();
   const navigate = useNavigate();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [hospitalChoiceUser, setHospitalChoiceUser] = useState(null);
 
   const demoAccounts = [
     {
@@ -37,7 +38,7 @@ export const LoginPage = () => {
       role: 'Patient',
       key: 'patient',
       user: 'patient',
-      desc: 'Unified Health ID, hospital discovery, appointments, medicine quotes',
+      desc: 'All.Connect Patient ID, hospital & clinic discovery, OPD booking, health packages',
       icon: User,
       color: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
     },
@@ -61,17 +62,9 @@ export const LoginPage = () => {
       role: 'Doctor',
       key: 'doctor',
       user: 'doctor',
-      desc: 'Dr. Rajesh Sharma, MD DM: OPD queue, consent history, digital Rx',
+      desc: 'Dr. Rajesh Sharma, MD DM: OPD queue, appointments, availability & leave',
       icon: Stethoscope,
       color: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
-    },
-    {
-      role: 'Pharmacy Store',
-      key: 'pharmacy',
-      user: 'pharmacy',
-      desc: 'Apollo Pharmacy Malkajgiri: Quotations, pickup verification code',
-      icon: Pill,
-      color: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
     }
   ];
 
@@ -87,6 +80,10 @@ export const LoginPage = () => {
 
     try {
       const loggedUser = await login(username, password);
+      if (loggedUser.role === 'doctor' && loggedUser.requires_hospital_selection && loggedUser.hospital_associations?.length > 1) {
+        setHospitalChoiceUser(loggedUser);
+        return;
+      }
       redirectByRole(loggedUser.role);
     } catch (err) {
       setError(err.message || 'Invalid credentials');
@@ -100,9 +97,29 @@ export const LoginPage = () => {
     setError('');
     try {
       const loggedUser = await loginAs(roleKey);
+      if (loggedUser.role === 'doctor' && loggedUser.requires_hospital_selection && loggedUser.hospital_associations?.length > 1) {
+        setHospitalChoiceUser(loggedUser);
+        return;
+      }
       redirectByRole(loggedUser.role);
     } catch (err) {
       setError(err.message || 'Demo login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelectHospital = async (assoc) => {
+    setLoading(true);
+    setError('');
+    try {
+      await selectDoctorHospital({
+        organization_id: assoc.organization_id,
+        hospital_doctor_id: assoc.hospital_doctor_id
+      });
+      navigate('/dashboard/doctor');
+    } catch (err) {
+      setError(err.message || 'Failed to select hospital');
     } finally {
       setLoading(false);
     }
@@ -114,8 +131,7 @@ export const LoginPage = () => {
       patient: '/dashboard/patient',
       hospital: '/dashboard/hospital',
       clinic: '/dashboard/clinic',
-      doctor: '/dashboard/doctor',
-      pharmacy: '/dashboard/pharmacy'
+      doctor: '/dashboard/doctor'
     };
     navigate(map[role] || '/');
   };
@@ -143,6 +159,60 @@ export const LoginPage = () => {
               <span>{error}</span>
             </div>
           )}
+
+          {hospitalChoiceUser ? (
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Master ID: {hospitalChoiceUser.doctor_master_id}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setHospitalChoiceUser(null)}
+                    className="text-xs font-bold text-slate-500 hover:text-slate-800"
+                  >
+                    Back to Login
+                  </button>
+                </div>
+                <h3 className="text-base font-black text-slate-900">
+                  Select Hospital to Access
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Welcome {hospitalChoiceUser.full_name}. Choose the hospital workspace and hospital-specific Doctor ID to load.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                {hospitalChoiceUser.hospital_associations.map((assoc) => (
+                  <button
+                    key={assoc.hospital_doctor_id}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSelectHospital(assoc)}
+                    className="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-black text-slate-900">{assoc.organization_name}</span>
+                        <span className="font-mono text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                          {assoc.hospital_doctor_id}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {assoc.area || assoc.address || 'Verified Facility'} • Fee: ₹{assoc.consultation_fee}
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        {Array.isArray(assoc.available_days) ? assoc.available_days.join(', ') : ''} • {assoc.working_hours}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-blue-600 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <>
 
           {/* Form */}
           <form onSubmit={handleCustomLogin} className="space-y-4">
@@ -224,6 +294,8 @@ export const LoginPage = () => {
               Register Patient or Healthcare Provider
             </Link>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>

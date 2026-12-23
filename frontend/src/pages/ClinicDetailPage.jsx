@@ -300,9 +300,9 @@ export const ClinicDetailPage = () => {
                     </div>
 
                     <div className="sm:text-right bg-white p-3.5 rounded-2xl border border-teal-100 space-y-1">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Fee</span>
-                      <span className="text-xl font-black text-slate-900">₹{fee}</span>
-                      <span className="text-[10px] text-teal-600 font-bold block">In-Person & Video OPD</span>
+                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Modes</span>
+                      <span className="text-sm font-black text-slate-900 block">In-Person &amp; Video OPD</span>
+                      <span className="text-[10px] text-teal-600 font-bold block">Fee calculated at payment</span>
                     </div>
                   </div>
 
@@ -450,10 +450,6 @@ export const ClinicDetailPage = () => {
                           </div>
 
                           <div className="p-3 bg-white rounded-xl border border-slate-100 space-y-1.5 text-xs">
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-500 font-bold">Consultation Fee:</span>
-                              <span className="font-bold text-teal-700">₹{fee}</span>
-                            </div>
                             <div className="flex items-center justify-between">
                               <span className="text-slate-500 font-bold">Consultation Modes:</span>
                               <span className="font-semibold text-slate-800 text-[11px] flex items-center gap-1">

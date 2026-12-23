@@ -13,6 +13,7 @@ if str(backend_dir) not in sys.path:
 
 from config import UPLOADS_DIR
 from database.seed import seed_database
+from services.doctor_identity import ensure_doctor_identity_migration
 
 # Prevent route registration crash on hosts with conflicting multipart package
 try:
@@ -28,19 +29,18 @@ from routes import (
     clinics,
     doctors,
     appointments,
-    prescriptions,
-    pharmacies,
-    orders,
     offers,
     subscriptions,
     notifications,
     admin,
     services,
-    data_management
+    data_management,
+    payments
 )
 
 # Seed database with realistic demo data on startup if not present
 seed_database(force=False)
+ensure_doctor_identity_migration()
 
 app = FastAPI(
     title="Centralized Multi-Hospital Healthcare Ecosystem API",
@@ -74,15 +74,13 @@ app.include_router(hospitals.router)
 app.include_router(clinics.router)
 app.include_router(doctors.router)
 app.include_router(appointments.router)
-app.include_router(prescriptions.router)
-app.include_router(pharmacies.router)
-app.include_router(orders.router)
 app.include_router(offers.router)
 app.include_router(subscriptions.router)
 app.include_router(notifications.router)
 app.include_router(admin.router)
 app.include_router(services.router)
 app.include_router(data_management.router)
+app.include_router(payments.router)
 
 @app.get("/api")
 @app.get("/api/status")
@@ -97,7 +95,6 @@ def api_status():
             "Hospital",
             "Independent Clinic",
             "Doctor",
-            "Pharmacy",
             "Super Admin"
         ]
     }

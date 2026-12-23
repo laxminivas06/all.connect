@@ -146,6 +146,12 @@ export const OffersPage = () => {
   const targetOrgName = filteredOffers[0]?.organization_name || (orgFilter ? 'Healthcare Provider' : null);
 
   const handleBookOffer = (offer) => {
+    setSelectedOfferForDetails(null);
+    setAdModalOpen(false);
+    if (offer?.id) {
+      navigate(`/book-package/${offer.id}`);
+      return;
+    }
     const orgObj = {
       id: offer.organization_id,
       name: offer.organization_name,
@@ -153,8 +159,6 @@ export const OffersPage = () => {
     };
     setSelectedOrgForBooking(orgObj);
     setSelectedOfferForBooking(offer);
-    setSelectedOfferForDetails(null);
-    setAdModalOpen(false);
     setBookingModalOpen(true);
   };
 

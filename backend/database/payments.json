@@ -1,0 +1,43 @@
+[
+  {
+    "id": "PAY-2026-000001",
+    "transaction_id": "pay_sim_PAY_2026_000001",
+    "razorpay_order_id": "order_sim_PAY_2026_000001",
+    "razorpay_payment_id": "pay_sim_PAY_2026_000001",
+    "razorpay_refund_id": null,
+    "user_id": "usr-patient-01",
+    "patient_id": "PAT-2026-000001",
+    "organization_id": "clinic-001",
+    "package_id": null,
+    "invoice_id": "APT-2026-000060",
+    "payer_role": "patient",
+    "payer_name": "Laxmi Narayana Sharma",
+    "payer_email": "laxmi.narayana@gmail.com",
+    "purpose": "appointment",
+    "reference_id": "APT-2026-000060",
+    "description": "OPD Consultation: Dr. P. Venkat Rao (MedPlus Care Family Clinic)",
+    "amount": 450.0,
+    "currency": "INR",
+    "payment_method": "Online (Razorpay)",
+    "status": "Successful",
+    "receipt_sent": false,
+    "receipt_attempts": 1,
+    "receipt_last_error": "SMTP credentials not configured in environment",
+    "processed_webhook_events": [],
+    "metadata": {
+      "plan_id": "starter",
+      "user_id": "usr-patient-01",
+      "email": "laxmi.narayana@gmail.com",
+      "selected_method": "Online UPI",
+      "organization_id": "clinic-001"
+    },
+    "created_at": "2026-12-23T09:37:55.095322",
+    "updated_at": "2026-12-23T09:37:57.112435",
+    "razorpay_signature": "sim_verified",
+    "paid_at": "2026-12-23T09:37:57.092851",
+    "receipt_email_status": {
+      "sent": false,
+      "reason": "SMTP credentials not configured in environment"
+    }
+  }
+]

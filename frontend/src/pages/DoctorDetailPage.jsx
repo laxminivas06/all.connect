@@ -1,32 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import {
   Stethoscope,
-  Building2,
-  MapPin,
   Calendar,
-  Clock,
   Star,
   ShieldCheck,
   Award,
-  DollarSign,
-  Phone,
   ChevronLeft,
-  CheckCircle2,
   AlertCircle,
   Sparkles
 } from 'lucide-react';
-import { AppointmentBookingModal } from '../components/AppointmentBookingModal';
 
 export const DoctorDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
 
   useEffect(() => {
@@ -118,12 +110,12 @@ export const DoctorDetailPage = () => {
             </div>
           </div>
 
-          {/* Pricing & Fast Book Button */}
+          {/* Fast Book Button (Fee shown only at final payment step) */}
           <div className="flex flex-col justify-between items-start md:items-end border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 space-y-4 min-w-[200px]">
             <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Consultation Fee</span>
-              <span className="text-3xl font-black text-slate-900">₹{doctor.consultation_fee || 500}</span>
-              <span className="text-[11px] text-slate-500 block mt-0.5">Per Outpatient Visit</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">OPD Consultation</span>
+              <span className="text-sm font-black text-slate-800 block mt-0.5">In-Person &amp; Video</span>
+              <span className="text-[11px] text-slate-500 block mt-0.5">Fee calculated at payment</span>
             </div>
 
             {doctor.is_on_leave ? (
@@ -137,11 +129,11 @@ export const DoctorDetailPage = () => {
               </button>
             ) : (
               <button
-                onClick={() => setBookingModalOpen(true)}
+                onClick={() => navigate(`/book-opd?doctorId=${doctor.id}`)}
                 className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2"
               >
                 <Calendar className="w-4 h-4" />
-                <span>Book Appointment Slot</span>
+                <span>Book OPD</span>
               </button>
             )}
           </div>
@@ -218,36 +210,6 @@ export const DoctorDetailPage = () => {
               </div>
             </div>
 
-            {/* Associated Hospital or Clinic */}
-            {organization && (
-              <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-blue-600" />
-                  <span>Associated Practice Location</span>
-                </h3>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                  <div>
-                    <h4 className="font-bold text-base text-slate-900">{organization.name}</h4>
-                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      {organization.address || `${organization.area}, Hyderabad`}
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-1">
-                      {organization.operating_hours || 'Mon - Sat: 08:30 AM - 08:00 PM'}
-                    </p>
-                  </div>
-
-                  <Link
-                    to={organization.id.startsWith('hosp') ? `/hospitals/${organization.id}` : `/clinics/${organization.id}`}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-blue-600 hover:bg-blue-50 border border-blue-200 transition shrink-0"
-                  >
-                    View Facility Profile
-                  </Link>
-                </div>
-              </div>
-            )}
-
             {/* Bookable Real-Time Slots Calendar (BookMyShow Style) */}
             <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -307,8 +269,7 @@ export const DoctorDetailPage = () => {
                             key={idx}
                             disabled={!s.available}
                             onClick={() => {
-                              setSelectedSlot(s.time);
-                              setBookingModalOpen(true);
+                              navigate(`/book-opd?doctorId=${doctor.id}&date=${encodeURIComponent(selectedDate.date || '')}&time=${encodeURIComponent(s.time || '')}`);
                             }}
                             className={`p-2.5 rounded-xl text-xs font-bold border transition text-center flex flex-col items-center justify-center ${
                               s.available
@@ -330,7 +291,7 @@ export const DoctorDetailPage = () => {
                 </div>
               ) : (
                 <div className="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
-                  Doctor is currently offline or on routine leave. Please contact {organization?.name || 'facility'} for emergency triage.
+                  Doctor is currently offline or on routine leave. Please check back later for updated timings.
                 </div>
               )}
             </div>
@@ -375,15 +336,6 @@ export const DoctorDetailPage = () => {
           </div>
         </div>
       </div>
-
-      {/* Booking Modal */}
-      <AppointmentBookingModal
-        isOpen={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-        initialDoctor={doctor}
-        initialDate={selectedDate?.date}
-        initialTime={selectedSlot}
-      />
     </div>
   );
 };

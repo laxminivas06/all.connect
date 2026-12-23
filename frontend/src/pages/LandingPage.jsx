@@ -550,11 +550,11 @@ export const LandingPage = () => {
                             </div>
                           </div>
 
-                          {/* Consultation fee & Sample slots */}
+                          {/* Sample slots (Consultation fee shown only at final payment step) */}
                           <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
                             <div>
-                              <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Fee</span>
-                              <span className="font-black text-slate-900 text-sm">₹{h.consultation_fee || 600}</span>
+                              <span className="text-[10px] text-slate-400 uppercase font-bold block">OPD Consultation</span>
+                              <span className="font-bold text-slate-800 text-xs">In-Person &amp; Video</span>
                             </div>
                             <div className="text-right">
                               <span className="text-[10px] text-slate-400 uppercase font-bold block">Next Available</span>
@@ -673,11 +673,11 @@ export const LandingPage = () => {
                             </div>
                           </div>
 
-                          {/* Consultation fee & Sample slots */}
+                          {/* Sample slots (Consultation fee shown only at final payment step) */}
                           <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
                             <div>
-                              <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Fee</span>
-                              <span className="font-black text-slate-900 text-sm">₹{c.consultation_fee || 450}</span>
+                              <span className="text-[10px] text-slate-400 uppercase font-bold block">OPD Consultation</span>
+                              <span className="font-bold text-slate-800 text-xs">In-Person &amp; Video</span>
                             </div>
                             <div className="text-right">
                               <span className="text-[10px] text-slate-400 uppercase font-bold block">Next Available</span>
@@ -942,7 +942,7 @@ export const LandingPage = () => {
                 <QrCode className="w-6 h-6 text-blue-400" />
                 <h4 className="font-bold text-sm text-white">Universal Patient Health ID</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  One federated health ID stores prescriptions and records securely with full patient consent controls.
+                  One All.Connect Patient ID streamlines OPD bookings, hospital &amp; clinic check-ins, and health package discovery.
                 </p>
               </div>
 

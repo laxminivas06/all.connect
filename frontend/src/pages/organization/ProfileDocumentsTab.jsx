@@ -24,8 +24,9 @@ import {
   ShieldAlert
 } from 'lucide-react';
 
-export const ProfileDocumentsTab = ({ orgType = 'hospital', data, onRefresh }) => {
+export const ProfileDocumentsTab = ({ orgType = 'hospital', mode = 'profile', data, onRefresh }) => {
   const isHospital = orgType === 'hospital';
+  const isDocsMode = mode === 'documents';
   const org = data?.hospital || data?.clinic || {};
 
   const [formData, setFormData] = useState({
@@ -287,10 +288,11 @@ export const ProfileDocumentsTab = ({ orgType = 'hospital', data, onRefresh }) =
         </div>
       )}
 
-      {/* Main Profile Form Grid */}
-      <form onSubmit={handleSaveProfile} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: General & Contact Information (2 cols) */}
-        <div className="lg:col-span-2 space-y-6">
+      {/* Main Form */}
+      <form onSubmit={handleSaveProfile} className="space-y-6">
+        {/* Profile Information Section (shown only when mode === 'profile') */}
+        {!isDocsMode && (
+        <div className="space-y-6">
           {/* General Information Card */}
           <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-3">
@@ -563,8 +565,10 @@ export const ProfileDocumentsTab = ({ orgType = 'hospital', data, onRefresh }) =
             </div>
           </div>
         </div>
+        )}
 
-        {/* Right Column: Regulatory & Compliance Documents (1 col) */}
+        {/* Documents & Compliance Section (shown only when mode === 'documents') */}
+        {isDocsMode && (
         <div className="space-y-6">
           {/* Regulatory Warning & Notice */}
           <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
@@ -659,6 +663,7 @@ export const ProfileDocumentsTab = ({ orgType = 'hospital', data, onRefresh }) =
             )}
           </div>
         </div>
+        )}
       </form>
 
       {/* Public Profile Preview Modal */}

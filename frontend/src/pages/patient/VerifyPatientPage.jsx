@@ -91,16 +91,16 @@ export const VerifyPatientPage = () => {
 
             <div className="space-y-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 inline-block">
-                VERIFIED AUTHENTIC CARD
+                VERIFIED ALL.CONNECT PATIENT ID
               </span>
-              <p className="text-xs text-slate-400 pt-1">All.Connect Centralized Healthcare Federation</p>
+              <p className="text-xs text-slate-400 pt-1">All.Connect Healthcare Marketplace</p>
             </div>
 
-            {/* ONLY DISPLAY: 1. Patient Name, 2. Universal Health ID Number */}
+            {/* ONLY DISPLAY: 1. Patient Name, 2. All.Connect Patient ID */}
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4 text-left">
               <div>
                 <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
-                  Patient Legal Name
+                  Patient Name
                 </span>
                 <h2 className="text-xl font-black text-slate-900 mt-0.5">
                   {verificationData.patient_name || 'Verified Patient'}
@@ -109,10 +109,10 @@ export const VerifyPatientPage = () => {
 
               <div className="pt-2 border-t border-slate-200/60">
                 <span className="text-[10px] text-blue-600 uppercase font-extrabold tracking-wider block">
-                  Universal Health ID Number
+                  All.Connect Patient ID
                 </span>
                 <span className="font-mono font-black text-blue-800 text-base sm:text-lg block mt-0.5">
-                  {verificationData.health_id || 'HC-PENDING'}
+                  {verificationData.patient_id || 'AC-PAT-PENDING'}
                 </span>
               </div>
             </div>

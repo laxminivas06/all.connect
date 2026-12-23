@@ -45,6 +45,21 @@ export const AuthProvider = ({ children }) => {
     setToken(res.access_token);
     setUser(res.user);
     await fetchNotifications();
+    return {
+      ...res.user,
+      requires_hospital_selection: Boolean(res.requires_hospital_selection),
+      hospital_associations: res.hospital_associations || res.user?.hospital_associations || [],
+      doctor_master_id: res.doctor_master_id || res.user?.doctor_master_id
+    };
+  };
+
+  const selectDoctorHospital = async ({ organization_id, hospital_doctor_id }) => {
+    const res = await api.switchHospital({ organization_id, hospital_doctor_id });
+    localStorage.setItem('allconnect_token', res.access_token);
+    localStorage.setItem('allconnect_user', JSON.stringify(res.user));
+    setToken(res.access_token);
+    setUser(res.user);
+    await fetchNotifications();
     return res.user;
   };
 
@@ -54,8 +69,7 @@ export const AuthProvider = ({ children }) => {
       patient: { u: 'patient', p: 'Patient@123' },
       hospital: { u: 'hospital', p: 'Hospital@123' },
       clinic: { u: 'clinic', p: 'Clinic@123' },
-      doctor: { u: 'doctor', p: 'Doctor@123' },
-      pharmacy: { u: 'pharmacy', p: 'Pharmacy@123' }
+      doctor: { u: 'doctor', p: 'Doctor@123' }
     };
     const cred = credMap[roleKey];
     if (cred) {
@@ -119,6 +133,7 @@ export const AuthProvider = ({ children }) => {
       loading,
       login,
       loginAs,
+      selectDoctorHospital,
       logout,
       updateUser,
       refreshUser,

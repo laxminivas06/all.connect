@@ -68,10 +68,8 @@ def get_super_admin_overview(_: Dict[str, Any] = Depends(check_super_admin)):
     hospitals = find_all("hospitals")
     clinics = find_all("clinics")
     doctors = find_all("doctors")
-    pharmacies = find_all("pharmacies")
     patients = find_all("patients")
     appointments = find_all("appointments")
-    orders = find_all("orders")
     subscriptions = find_all("subscriptions")
     offers = find_all("offers")
 
@@ -93,8 +91,7 @@ def get_super_admin_overview(_: Dict[str, Any] = Depends(check_super_admin)):
     # Pending verifications across all provider types
     pending_hospitals = [h for h in hospitals if h.get("verification_status") != "verified"]
     pending_clinics = [c for c in clinics if c.get("verification_status") != "verified"]
-    pending_pharmacies = [p for p in pharmacies if p.get("verification_status") != "verified"]
-    pending_verifications_count = len(pending_hospitals) + len(pending_clinics) + len(pending_pharmacies)
+    pending_verifications_count = len(pending_hospitals) + len(pending_clinics)
 
     # Outstanding / pending payments
     outstanding_subs = [s for s in subscriptions if s.get("status") in ["pending_payment", "overdue", "unpaid"]]
@@ -136,26 +133,13 @@ def get_super_admin_overview(_: Dict[str, Any] = Depends(check_super_admin)):
             "status": c.get("verification_status", "verified"),
             "date": c.get("registered_at", "2026-01-18")
         })
-    for p in pharmacies[:2]:
-        recent_registrations.append({
-            "id": p.get("id"),
-            "name": p.get("name"),
-            "type": "Pharmacy",
-            "category": "Retail Chemist",
-            "location": f"{p.get('area', '')}, {p.get('city', 'Hyderabad')}",
-            "status": p.get("verification_status", "verified"),
-            "date": "2026-01-20"
-        })
-
     return {
         "kpis": {
             "total_patients": len(patients),
             "total_doctors": total_doctors_overall,
             "total_hospitals": len(hospitals),
             "total_clinics": len(clinics),
-            "total_pharmacies": len(pharmacies),
             "total_appointments": len(appointments),
-            "total_orders": len(orders),
             "active_subscriptions": len(active_subs),
             "pending_verifications": pending_verifications_count,
             "expired_subscriptions": len(expired_subs),
@@ -173,7 +157,7 @@ def get_super_admin_overview(_: Dict[str, Any] = Depends(check_super_admin)):
             {"month": "Oct", "mrr": 74000, "organizations": 10},
             {"month": "Nov", "mrr": 92000, "organizations": 11},
             {"month": "Dec", "mrr": 118000, "organizations": 13},
-            {"month": "Jan", "mrr": round(mrr, 2), "organizations": len(hospitals) + len(clinics) + len(pharmacies)}
+            {"month": "Jan", "mrr": round(mrr, 2), "organizations": len(hospitals) + len(clinics)}
         ],
         "recent_registrations": recent_registrations,
         "recent_activity": recent_activity
@@ -647,7 +631,7 @@ def get_admin_audit_logs(_: Dict[str, Any] = Depends(check_super_admin)):
     return {
         "summary": {
             "total_events": len(all_logs),
-            "compliance_framework": "HIPAA Security Rule / ABDM Health Data Management Policy",
+            "compliance_framework": "DPDP Act, 2023 & Rules (India)",
             "last_audited": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         },
         "logs": all_logs
@@ -656,9 +640,9 @@ def get_admin_audit_logs(_: Dict[str, Any] = Depends(check_super_admin)):
 @router.get("/system-health")
 def get_system_health(_: Dict[str, Any] = Depends(check_super_admin)):
     tables = [
-        "hospitals", "clinics", "doctors", "patients", "pharmacies",
-        "appointments", "prescriptions", "orders", "offers", "subscriptions",
-        "users", "notifications", "medical_records", "plans"
+        "hospitals", "clinics", "doctors", "patients",
+        "appointments", "offers", "subscriptions",
+        "users", "notifications", "plans", "services", "audit_logs"
     ]
     db_stats = []
     total_bytes = 0

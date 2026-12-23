@@ -14,10 +14,21 @@ import {
 import { api } from '../../services/api';
 
 export const SubscriptionTab = ({
-  subscription = null,
+  subscription: explicitSub = null,
+  data = null,
   orgType = 'hospital',
   onRefresh
 }) => {
+  const subscription = explicitSub || data?.subscription || null;
+  const appointments = data?.appointments || [];
+  const doctors = data?.doctors || [];
+  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const monthlyAppts = appointments.filter(a => String(a.appointment_date || a.created_at || '').startsWith(currentMonthPrefix));
+  const monthlyCompleted = monthlyAppts.filter(a => a.status === 'Completed').length;
+  const monthlyCancelled = monthlyAppts.filter(a => a.status === 'Cancelled').length;
+  const monthlyPending = monthlyAppts.filter(a => ['Pending', 'Confirmed', 'Waiting', 'Checked In', 'In Consultation'].includes(a.status)).length;
+  const monthlyLimit = subscription?.monthly_appointment_limit || null;
+  const remainingAllowance = monthlyLimit !== null ? Math.max(0, monthlyLimit - monthlyAppts.length) : null;
   const [plans, setPlans] = useState([]);
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -39,7 +50,7 @@ export const SubscriptionTab = ({
   const startDate = subscription?.start_date || subscription?.started_at || '2026-11-19';
   const status = subscription?.status || 'active';
   const doctorLimit = subscription?.doctor_limit || 25;
-  const utilizedDoctors = subscription?.doctors_utilized || 2;
+  const utilizedDoctors = doctors.length || subscription?.doctors_utilized || 0;
 
   // Calculate days remaining
   const daysRemaining = Math.max(0, Math.ceil((new Date(expiryDate) - new Date()) / (1000 * 60 * 60 * 24)));
@@ -101,7 +112,7 @@ export const SubscriptionTab = ({
             </h2>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              Full centralized hospital discovery, autonomous patient OPD queue management, digital EHR prescriptions, and marketing campaign distribution.
+              Full centralized hospital &amp; clinic discovery, BookMyShow-style OPD slot booking, live queue management, and health package promotions.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-2 text-xs text-slate-300">
@@ -158,13 +169,20 @@ export const SubscriptionTab = ({
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-500 font-bold">Monthly Appointments Cap</span>
-            <span className="font-extrabold text-emerald-700">Unlimited</span>
+            <span className="text-slate-500 font-bold">Monthly Appointment Usage</span>
+            <span className="font-extrabold text-emerald-700">
+              {monthlyLimit !== null ? `${monthlyAppts.length} / ${monthlyLimit}` : `${monthlyAppts.length} This Month`}
+            </span>
           </div>
           <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full w-full" />
+            <div
+              className="h-full bg-emerald-500 rounded-full"
+              style={{ width: monthlyLimit ? `${Math.min(100, (monthlyAppts.length / monthlyLimit) * 100)}%` : '100%' }}
+            />
           </div>
-          <span className="text-[10px] text-slate-400 block">Zero per-booking transaction charges</span>
+          <span className="text-[10px] text-slate-400 block">
+            {remainingAllowance !== null ? `${remainingAllowance} appointments remaining in monthly allowance` : 'No fixed monthly appointment cap on this plan'}
+          </span>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
@@ -176,6 +194,32 @@ export const SubscriptionTab = ({
             <div className="h-full bg-purple-500 rounded-full w-full" />
           </div>
           <span className="text-[10px] text-slate-400 block">Auto-renewal enabled for uninterrupted listing</span>
+        </div>
+      </div>
+
+      {/* Monthly Appointment Statistics & Trends */}
+      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-extrabold text-sm text-slate-900">Monthly Appointment Statistics ({currentMonthPrefix})</h3>
+          <span className="text-[11px] font-semibold text-slate-500">Live Organizational Usage</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+            <span className="text-[10px] font-bold uppercase text-blue-700 block">Total This Month</span>
+            <span className="text-lg font-black text-slate-900">{monthlyAppts.length}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+            <span className="text-[10px] font-bold uppercase text-emerald-700 block">Completed</span>
+            <span className="text-lg font-black text-emerald-800">{monthlyCompleted}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+            <span className="text-[10px] font-bold uppercase text-amber-700 block">Pending / Active</span>
+            <span className="text-lg font-black text-amber-800">{monthlyPending}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
+            <span className="text-[10px] font-bold uppercase text-rose-700 block">Cancelled</span>
+            <span className="text-lg font-black text-rose-800">{monthlyCancelled}</span>
+          </div>
         </div>
       </div>
 
@@ -213,7 +257,7 @@ export const SubscriptionTab = ({
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                    <span>HIPAA/ABDM digital prescription synchronization</span>
+                    <span>BookMyShow-style slot booking &amp; live OPD queue</span>
                   </li>
                 </ul>
               </div>

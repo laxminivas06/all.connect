@@ -16,7 +16,7 @@ export const PatientBottomNav = () => {
   const isFacilitiesActive = currentPath.startsWith('/hospitals') || currentPath.startsWith('/clinics');
   const isBookingsActive = currentPath.startsWith('/my-appointments') || currentPath.startsWith('/appointments') || currentPath.startsWith('/book-opd');
   const isDoctorsActive = currentPath.startsWith('/my-doctors') || currentPath.startsWith('/doctors');
-  const isProfileActive = currentPath.startsWith('/profile') || currentPath.startsWith('/settings') || currentPath.startsWith('/prescriptions');
+  const isProfileActive = currentPath.startsWith('/profile') || currentPath.startsWith('/settings');
 
   const navItems = [
     {

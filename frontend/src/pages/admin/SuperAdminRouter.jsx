@@ -19,9 +19,6 @@ import { ClinicsListPage } from './ClinicManagement/ClinicsListPage';
 // Patient Management
 import { PatientsListPage } from './PatientManagement/PatientsListPage';
 
-// Pharmacy Management
-import { PharmaciesListPage } from './PharmacyManagement/PharmaciesListPage';
-
 // SaaS Plans & Subscriptions
 import { SubscriptionPlansPage } from './SubscriptionPlans/SubscriptionPlansPage';
 
@@ -64,10 +61,6 @@ export const SuperAdminRouter = () => {
 
       {/* Patient Management */}
       <Route path="patients" element={<PatientsListPage />} />
-
-      {/* Pharmacy Management */}
-      <Route path="pharmacies" element={<PharmaciesListPage />} />
-      <Route path="pharmacies/register" element={<Navigate to="/dashboard/admin/register-organisation?type=pharmacy" replace />} />
 
       {/* Subscriptions & Plans */}
       <Route path="subscriptions" element={<SubscriptionPlansPage />} />

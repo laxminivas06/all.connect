@@ -47,6 +47,7 @@ export const RegisterPage = () => {
     area: 'Secunderabad',
     pincode: '500003',
     departments: 'General Medicine, Cardiology, Pediatrics',
+    subscription_plan: 'starter',
     password: ''
   });
 
@@ -90,6 +91,20 @@ export const RegisterPage = () => {
         departments: orgForm.departments.split(',').map(d => d.trim()).filter(Boolean)
       };
       const res = await api.registerOrg(payload);
+      if (res.requires_payment) {
+        navigate(`/payment?purpose=package_registration&ref=${encodeURIComponent(res.organization_id)}&plan=${encodeURIComponent(res.plan_id || 'starter')}&amount=${encodeURIComponent(res.amount || 2999)}&desc=${encodeURIComponent(`${orgForm.organization_name} - ${res.plan_name || 'Package'}`)}&email=${encodeURIComponent(res.email || orgForm.email)}&uid=${encodeURIComponent(res.user_id || '')}`, {
+          state: {
+            purpose: 'package_registration',
+            reference_id: res.organization_id,
+            plan_id: res.plan_id,
+            amount: res.amount,
+            description: `${orgForm.organization_name} - ${res.plan_name || 'Package Registration'}`,
+            email: res.email || orgForm.email,
+            user_id: res.user_id
+          }
+        });
+        return;
+      }
       setSuccessResult({
         type: 'org',
         org_id: res.organization_id,
@@ -420,6 +435,19 @@ export const RegisterPage = () => {
                   onChange={(e) => setOrgForm({ ...orgForm, departments: e.target.value })}
                   className="w-full text-xs px-3.5 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Select SaaS Package (Online Payment)</label>
+                <select
+                  value={orgForm.subscription_plan}
+                  onChange={(e) => setOrgForm({ ...orgForm, subscription_plan: e.target.value })}
+                  className="w-full text-xs px-3.5 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white font-semibold"
+                >
+                  <option value="starter">Starter Clinic Plan — ₹2,999 / month</option>
+                  <option value="clinic_pro">Clinic Pro Plan — ₹4,999 / month</option>
+                  <option value="hospital_enterprise">Hospital Enterprise Plan — ₹14,999 / month</option>
+                </select>
               </div>
 
               <div>

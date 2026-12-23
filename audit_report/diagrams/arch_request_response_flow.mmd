@@ -1,0 +1,55 @@
+sequenceDiagram
+    autonumber
+    participant U as Browser / PWA User
+    participant UI as React Page / Modal (App.jsx)
+    participant Auth as AuthContext.jsx
+    participant API as services/api.js
+    participant Proxy as Vite Dev Proxy (:5173) / FastAPI Static (:8000)
+    participant App as FastAPI Gateway (main.py + CORS)
+    participant Sec as auth_utils.py (JWT Bearer)
+    participant Route as Route Handler (routes/*.py)
+    participant Pydantic as schemas.py (BaseModel)
+    participant DB as database/db.py
+    participant JSON as backend/database/*.json
+
+    U->>UI: User interaction (e.g. Login, Book OPD, Upload Doc)
+    alt Login Flow (/api/auth/login)
+        UI->>Auth: login(username, password)
+        Auth->>API: api.login({username, password})
+        API->>Proxy: POST /api/auth/login (JSON)
+        Proxy->>App: Forward request
+        App->>Route: auth.login(LoginRequest)
+        Route->>Route: check_login_rate_limit(key) [in-memory _FAILED_LOGINS]
+        Route->>DB: find_one("users", ...)
+        DB->>JSON: load_table("users") under threading.Lock
+        JSON-->>DB: User records
+        Route->>Sec: verify_password() [PBKDF2-HMAC-SHA256, 100k iter]
+        Route->>Sec: create_access_token(claims) [HS256, 24h]
+        Route->>DB: insert("audit_logs", LOGIN_SUCCESS)
+        Route-->>API: 200 OK {access_token, user}
+        API-->>Auth: Store token + user in localStorage
+    else Authenticated Domain Request
+        UI->>API: api.<method>(payload)
+        API->>API: Read localStorage["allconnect_token"]
+        API->>Proxy: HTTP Request + Authorization: Bearer <JWT>
+        Proxy->>App: CORS check (allow_origins=["*"]) -> Router
+        App->>Route: Match APIRouter endpoint
+        Route->>Sec: Depends(get_current_user_payload)
+        Sec->>Sec: decode_access_token(token) [PyJWT or stdlib HMAC]
+        alt Invalid or Missing Token
+            Sec-->>API: 401 Unauthorized
+            API-->>UI: Throw Error(detail) -> UI Alert / ErrorBoundary
+        else Valid Token
+            Sec-->>Route: Decoded JWT payload {sub, role, organization_id, entity_id}
+            opt Pydantic Request Body
+                App->>Pydantic: Validate & parse request JSON
+            end
+            Route->>Route: Inline role & tenant ownership checks
+            Route->>DB: find_all / find_one / insert / update / delete
+            DB->>JSON: Acquire lock -> Read JSON -> Write .tmp -> os.replace
+            JSON-->>DB: Persisted
+            DB-->>Route: Result record(s)
+            Route-->>API: 200 OK JSON response
+            API-->>UI: Resolve promise -> Update React state
+        end
+    end

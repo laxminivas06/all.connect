@@ -1,0 +1,41 @@
+sequenceDiagram
+    autonumber
+    actor Patient as Patient
+    participant RxAPI as Prescriptions Router
+    participant OrdAPI as Orders Router
+    participant DB as JSON Repository (db.py)
+    actor Pharmacy as Pharmacy Staff
+
+    Note over Patient,DB: 1. Optional Simulated OCR Upload (routes/prescriptions.py)
+    Patient->>RxAPI: POST /api/prescriptions/simulate-ocr (No Auth)
+    RxAPI-->>Patient: 200 OK {random mock OCR medicines & confidence_score}
+    Patient->>RxAPI: POST /api/prescriptions/upload-ocr (Bearer, UploadPrescriptionOCRRequest)
+    RxAPI->>DB: insert("prescriptions", type="uploaded_ocr", PRE-2026-XXXXXX)
+    RxAPI-->>Patient: 200 OK {prescription}
+
+    Note over Patient,DB: 2. Multi-Pharmacy Quotation Engine (routes/orders.py)
+    Patient->>OrdAPI: POST /api/orders/request-quotations (No Auth, QuotationRequest)
+    OrdAPI->>DB: find_all("pharmacies", active & verified) & find_all("sample_medicines")
+    OrdAPI->>OrdAPI: Compute itemized quotes (random price variance across <= 6 pharmacies)
+    OrdAPI-->>Patient: 200 OK {quotations sorted by availability & total_pickup}
+
+    Note over Patient,Pharmacy: 3. Order Placement & Counter Pickup Passcode Validation
+    Patient->>OrdAPI: POST /api/orders/place-order (Bearer, OrderCreateRequest)
+    OrdAPI->>DB: find_one("pharmacies", pharmacy_id) & find_one("patients")
+    OrdAPI->>OrdAPI: Generate MED-2026-XXXXXX & PICK-XXXXX
+    OrdAPI->>DB: insert("orders", status="Pharmacy Verification", pickup_code)
+    OrdAPI->>DB: insert("notifications", patient & pharmacy alerts)
+    OrdAPI-->>Patient: 200 OK {order}
+
+    Pharmacy->>OrdAPI: PUT /api/orders/{order_id}/status (Bearer, status="Ready for Pickup")
+    OrdAPI->>DB: update("orders", status="Ready for Pickup")
+    OrdAPI->>DB: insert("notifications", patient status update)
+    OrdAPI-->>Pharmacy: 200 OK {order}
+
+    Pharmacy->>OrdAPI: PUT /api/orders/{order_id}/status (Bearer, status="Collected", pickup_code_verify)
+    alt pickup_code_verify provided and mismatches order.pickup_code
+        OrdAPI-->>Pharmacy: 400 Bad Request (Handover denied)
+    else Matches or pickup_code_verify omitted (gap)
+        OrdAPI->>DB: update("orders", status="Collected")
+        OrdAPI-->>Pharmacy: 200 OK {order}
+    end

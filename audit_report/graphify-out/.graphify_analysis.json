@@ -1,0 +1,1174 @@
+{
+  "communities": {
+    "0": [
+      "admin_get_admin_advertisements",
+      "admin_get_admin_audit_logs",
+      "admin_get_admin_billing_overview",
+      "admin_get_admin_billing_payments",
+      "admin_get_admin_plans",
+      "admin_get_all_doctors_admin",
+      "admin_get_all_organizations",
+      "admin_get_all_patients_admin",
+      "admin_get_all_pharmacies_admin",
+      "admin_get_all_subscriptions_admin",
+      "admin_get_super_admin_overview",
+      "admin_get_system_health",
+      "appointments_book_appointment",
+      "appointments_cancel_appointment_endpoint",
+      "appointments_get_appointment_pricing_quote",
+      "appointments_get_appointments",
+      "appointments_reschedule_appointment",
+      "appointments_update_appointment_status",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_appointments_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_clinics_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_doctors_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_hospitals_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_offers_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_orders_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_patients_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_pharmacies_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_prescriptions_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_subscriptions_py",
+      "clinics_get_clinic_dashboard_overview",
+      "clinics_get_clinic_public_profile",
+      "clinics_list_clinics",
+      "clinics_update_clinic_documents",
+      "db_find_all",
+      "db_find_one",
+      "doctors_apply_doctor_leave",
+      "doctors_cancel_doctor_leave",
+      "doctors_create_organization_doctor",
+      "doctors_discovery_search",
+      "doctors_enquire_procedure",
+      "doctors_get_doctor_daily_slots",
+      "doctors_get_doctor_dashboard_overview",
+      "doctors_get_doctor_leaves",
+      "doctors_get_doctor_month_availability",
+      "doctors_get_doctor_profile",
+      "doctors_get_doctor_schedule_info",
+      "doctors_is_doctor_on_leave",
+      "doctors_list_doctors",
+      "doctors_normalize_doctor",
+      "doctors_rationale_509",
+      "doctors_update_doctor_availability",
+      "doctors_update_doctor_profile",
+      "hospitals_add_hospital_doctor",
+      "hospitals_get_hospital_dashboard_overview",
+      "hospitals_get_hospital_public_profile",
+      "hospitals_list_hospitals",
+      "hospitals_update_hospital_settings",
+      "offers_create_offer",
+      "offers_get_my_org_offers",
+      "offers_list_all_offers_for_admin",
+      "offers_list_published_offers",
+      "offers_update_offer_details",
+      "offers_update_offer_status",
+      "orders_list_orders",
+      "orders_place_medicine_order",
+      "orders_request_pharmacy_quotations",
+      "orders_update_order_status",
+      "patients_get_my_doctors",
+      "patients_get_my_patient_data",
+      "patients_get_my_patient_qr_token",
+      "patients_get_patient_profile",
+      "patients_rationale_264",
+      "patients_rationale_351",
+      "patients_search_patients",
+      "patients_update_my_patient_profile",
+      "patients_update_patient_consent",
+      "patients_verify_patient_card",
+      "pharmacies_get_pharmacy_dashboard_overview",
+      "pharmacies_get_pharmacy_details",
+      "pharmacies_list_pharmacies",
+      "prescriptions_create_digital_prescription",
+      "prescriptions_get_prescription",
+      "prescriptions_list_prescriptions",
+      "prescriptions_save_uploaded_ocr_prescription",
+      "prescriptions_simulate_ocr_prescription_analysis",
+      "subscriptions_get_current_subscription",
+      "subscriptions_list_subscription_plans",
+      "subscriptions_renew_subscription",
+      "subscriptions_request_subscription_upgrade",
+      "subscriptions_subscribe_or_upgrade"
+    ],
+    "1": [
+      "adminsettingspage_adminsettingspage",
+      "app_app",
+      "app_landingpageroute",
+      "app_protecteddashboardlayout",
+      "app_publiclayout",
+      "appointmentbookingmodal_appointmentbookingmodal",
+      "appointmentbookingmodal_appointmentbookingmodalcontent",
+      "appointmentbookingmodal_getdoctordisplayname",
+      "appointmentbookingmodal_getdoctorinitial",
+      "appointmentbookingmodal_getdoctororgname",
+      "appointmentbookingmodal_getdoctorqualifications",
+      "appointmentbookingmodal_getdoctorspecialty",
+      "authcontext_authcontext",
+      "authcontext_authprovider",
+      "authcontext_useauth",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_app_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_appointmentbookingmodal_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_navbar_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_patient_patientappheader_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_patient_patientapplayout_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_sidebar_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_context_authcontext_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_adminsettings_adminsettingspage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_superadmindashboard_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctordashboard_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorsettingstab_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_loginpage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_organisationdashboard_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_myappointmentspage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_mydoctorspage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_notificationspage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_patientdashboard_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_patientportalpage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_patientsettingspage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_prescriptionspage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_pharmacy_pharmacydashboard_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_pharmacysearchpage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_registerpage_jsx",
+      "doctordashboard_doctordashboard",
+      "doctorsettingstab_doctorsettingstab",
+      "loginpage_loginpage",
+      "myappointmentspage_myappointmentspage",
+      "mydoctorspage_mydoctorspage",
+      "navbar_navbar",
+      "notificationspage_notificationspage",
+      "organisationdashboard_organisationdashboard",
+      "patientappheader_patientappheader",
+      "patientapplayout_patientapplayout",
+      "patientdashboard_patientdashboard",
+      "patientportalpage_patientportalpage",
+      "patientsettingspage_patientsettingspage",
+      "pharmacydashboard_pharmacydashboard",
+      "pharmacysearchpage_pharmacysearchpage",
+      "prescriptionspage_prescriptionspage",
+      "registerpage_registerpage",
+      "sidebar_sidebar",
+      "superadmindashboard_superadmindashboard"
+    ],
+    "2": [
+      "backup_service_calculate_file_sha256",
+      "backup_service_create_database_backup",
+      "backup_service_create_pre_destructive_backup",
+      "backup_service_enforce_rolling_retention",
+      "backup_service_get_dir_size",
+      "backup_service_list_all_backups",
+      "backup_service_rationale_116",
+      "backup_service_rationale_149",
+      "backup_service_rationale_15",
+      "backup_service_rationale_184",
+      "backup_service_rationale_215",
+      "backup_service_rationale_23",
+      "backup_service_rationale_246",
+      "backup_service_rationale_37",
+      "backup_service_restore_database_backup",
+      "backup_service_verify_backup_integrity",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_data_management_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_services_backup_service_py",
+      "data_management_calculate_platform_storage_metrics",
+      "data_management_delete_managed_file",
+      "data_management_execute_cleanup",
+      "data_management_export_storage_analytics_csv",
+      "data_management_format_bytes",
+      "data_management_get_backup_history",
+      "data_management_get_org_storage_usage",
+      "data_management_get_organization_storage_detail",
+      "data_management_get_storage_overview",
+      "data_management_list_managed_files",
+      "data_management_list_organizations_storage",
+      "data_management_preview_cleanup",
+      "data_management_rationale_117",
+      "data_management_rationale_216",
+      "data_management_rationale_226",
+      "data_management_rationale_275",
+      "data_management_rationale_30",
+      "data_management_rationale_349",
+      "data_management_rationale_41",
+      "data_management_rationale_415",
+      "data_management_rationale_458",
+      "data_management_rationale_471",
+      "data_management_rationale_493",
+      "data_management_rationale_510",
+      "data_management_rationale_538",
+      "data_management_rationale_581",
+      "data_management_restore_backup",
+      "data_management_trigger_manual_backup"
+    ],
+    "3": [
+      "admin_create_admin_plan",
+      "admin_register_doctor_admin",
+      "c_antigravityyyyy_allconnect_all_connect_backend_database_db_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_database_seed_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_notifications_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_services_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_hospital_clinic_upgrade_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_targeted_bugfixes_and_features_py",
+      "db_delete",
+      "db_find_by_id",
+      "db_get_file_path",
+      "db_get_lock",
+      "db_insert",
+      "db_load_table",
+      "db_save_table",
+      "notifications_delete_all_notifications",
+      "notifications_delete_notification",
+      "notifications_get_user_notifications",
+      "notifications_mark_all_read",
+      "notifications_mark_notification_read",
+      "offers_delete_offer_item",
+      "seed_seed_database",
+      "services_create_service",
+      "services_delete_service_item",
+      "services_list_services",
+      "services_update_service",
+      "test_hospital_clinic_upgrade_test_hospital_clinic_upgrade",
+      "test_targeted_bugfixes_and_features_rationale_128",
+      "test_targeted_bugfixes_and_features_rationale_170",
+      "test_targeted_bugfixes_and_features_rationale_30",
+      "test_targeted_bugfixes_and_features_rationale_49",
+      "test_targeted_bugfixes_and_features_rationale_69",
+      "test_targeted_bugfixes_and_features_rationale_91",
+      "test_targeted_bugfixes_and_features_setupclass",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures_test_01_doctor_data_contract_normalization",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures_test_02_hospitals_listing_page_api_integrity",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures_test_03_hospital_public_profile_and_isolated_offers",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures_test_04_genuine_notification_flow",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures_test_05_complete_opd_booking_workflow",
+      "test_targeted_bugfixes_and_features_testtargetedbugfixesandfeatures_test_06_offers_promotions_and_featured_ads",
+      "test_ui_ux_improvements_testuiuximprovements_test_01_notification_deletion"
+    ],
+    "4": [
+      "admin_check_authenticated_provider",
+      "admin_check_super_admin",
+      "admin_delete_admin_plan",
+      "admin_delete_document_admin",
+      "admin_download_document_admin",
+      "admin_log_audit_event",
+      "admin_moderate_advertisement",
+      "admin_override_organization_subscription",
+      "admin_record_admin_payment",
+      "admin_register_clinic_admin",
+      "admin_register_hospital_admin",
+      "admin_register_organization_unified",
+      "admin_register_pharmacy_admin",
+      "admin_review_organization_admin",
+      "admin_toggle_clinic_status_admin",
+      "admin_toggle_hospital_status_admin",
+      "admin_toggle_patient_account_status",
+      "admin_toggle_pharmacy_status_admin",
+      "admin_update_admin_plan",
+      "admin_update_clinic_admin",
+      "admin_update_hospital_admin",
+      "admin_update_organization_publishing",
+      "admin_update_pharmacy_admin",
+      "admin_update_subscription_status_admin",
+      "admin_upload_document_admin",
+      "admin_upload_organization_logo",
+      "admin_upload_organization_supporting_document",
+      "admin_verify_doctor",
+      "admin_verify_magic_bytes",
+      "admin_verify_pharmacy",
+      "admin_verify_pharmacy_license_admin",
+      "admin_view_document_admin",
+      "appointments_assign_doctor_appointment",
+      "appointments_update_appointment_billing",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_admin_py",
+      "clinics_update_clinic_settings",
+      "data_management_rationale_296",
+      "data_management_update_organization_storage_limit",
+      "db_update",
+      "hospitals_update_hospital_documents",
+      "patients_rationale_303",
+      "patients_refresh_my_patient_qr_token"
+    ],
+    "5": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_discovery_and_profile_navigation_py",
+      "test_discovery_and_profile_navigation_rationale_101",
+      "test_discovery_and_profile_navigation_rationale_109",
+      "test_discovery_and_profile_navigation_rationale_123",
+      "test_discovery_and_profile_navigation_rationale_137",
+      "test_discovery_and_profile_navigation_rationale_152",
+      "test_discovery_and_profile_navigation_rationale_164",
+      "test_discovery_and_profile_navigation_rationale_180",
+      "test_discovery_and_profile_navigation_rationale_204",
+      "test_discovery_and_profile_navigation_rationale_213",
+      "test_discovery_and_profile_navigation_rationale_25",
+      "test_discovery_and_profile_navigation_rationale_257",
+      "test_discovery_and_profile_navigation_rationale_42",
+      "test_discovery_and_profile_navigation_rationale_67",
+      "test_discovery_and_profile_navigation_rationale_88",
+      "test_discovery_and_profile_navigation_setupclass",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_find_available_date_and_slot",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_01_hospital_profile_navigation_and_overview",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_02_clinic_profile_navigation_and_overview",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_03_symptom_search_cold_mapping",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_04_symptom_search_orthopaedics_mapping",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_05_specific_doctor_name_search",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_06_browse_all_doctors_without_search",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_07_doctor_profile_details_and_booking_ready",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_08_multi_doctor_clinic_discovery",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_09_single_doctor_clinic_discovery",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_10_strict_offer_isolation_by_organization",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_11_promotional_popup_offer_structure",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_12_end_to_end_appointment_booking_and_qr",
+      "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation_test_13_patient_doctor_data_integrity"
+    ],
+    "6": [
+      "auth_change_password",
+      "auth_check_login_rate_limit",
+      "auth_clear_failed_logins",
+      "auth_get_demo_accounts",
+      "auth_get_me",
+      "auth_login",
+      "auth_record_failed_login",
+      "auth_register_organization",
+      "auth_register_patient",
+      "auth_utils_b64url_decode",
+      "auth_utils_b64url_encode",
+      "auth_utils_builtin_jwt_decode",
+      "auth_utils_builtin_jwt_encode",
+      "auth_utils_create_access_token",
+      "auth_utils_decode_access_token",
+      "auth_utils_get_current_user_payload",
+      "auth_utils_hash_password",
+      "auth_utils_verify_password",
+      "c_antigravityyyyy_allconnect_all_connect_backend_routes_auth_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_services_auth_utils_py",
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_ui_ux_improvements_py",
+      "patients_get_optional_user_payload",
+      "test_ui_ux_improvements_testuiuximprovements",
+      "test_ui_ux_improvements_testuiuximprovements_setup",
+      "test_ui_ux_improvements_testuiuximprovements_test_02_intelligent_medical_keyword_and_synonym_search",
+      "test_ui_ux_improvements_testuiuximprovements_test_03_doctor_creation_with_structured_fields"
+    ],
+    "7": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_profile_and_standardized_booking_py",
+      "test_profile_and_standardized_booking_rationale_125",
+      "test_profile_and_standardized_booking_rationale_167",
+      "test_profile_and_standardized_booking_rationale_197",
+      "test_profile_and_standardized_booking_rationale_205",
+      "test_profile_and_standardized_booking_rationale_220",
+      "test_profile_and_standardized_booking_rationale_243",
+      "test_profile_and_standardized_booking_rationale_270",
+      "test_profile_and_standardized_booking_rationale_280",
+      "test_profile_and_standardized_booking_rationale_31",
+      "test_profile_and_standardized_booking_rationale_49",
+      "test_profile_and_standardized_booking_rationale_94",
+      "test_profile_and_standardized_booking_setupclass",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_find_available_date_and_slot",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_01_profile_loading_and_update",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_02_patient_data_isolation",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_03_hospital_appointment_booking",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_04_clinic_appointment_booking",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_05_single_doctor_clinic_auto_select",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_06_consultation_availability_and_capacity",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_07_pre_filled_chief_complaint_from_search",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_08_cancel_appointment",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_09_offers_and_procedure_packages",
+      "test_profile_and_standardized_booking_testprofileandstandardizedbooking_test_10_hospitals_departments_safety"
+    ],
+    "8": [
+      "admin_rationale_23",
+      "appointments_rationale_41",
+      "basemodel",
+      "c_antigravityyyyy_allconnect_all_connect_backend_models_schemas_py",
+      "orders_rationale_32",
+      "prescriptions_rationale_143",
+      "schemas_appointmentcreaterequest",
+      "schemas_appointmentpricingquoterequest",
+      "schemas_appointmentstatusupdaterequest",
+      "schemas_loginrequest",
+      "schemas_medicineitem",
+      "schemas_offercreaterequest",
+      "schemas_offerstatusupdaterequest",
+      "schemas_ordercreaterequest",
+      "schemas_orderstatusupdaterequest",
+      "schemas_orgpublishingupdaterequest",
+      "schemas_orgregisterrequest",
+      "schemas_patientconsentupdaterequest",
+      "schemas_patientregisterrequest",
+      "schemas_pharmacysubmitquotationrequest",
+      "schemas_prescriptioncreaterequest",
+      "schemas_quotationrequest",
+      "schemas_subscriptionassignrequest",
+      "schemas_subscriptionoverriderequest",
+      "schemas_uploadprescriptionocrrequest"
+    ],
+    "9": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_doctor_portal_and_leave_management_py",
+      "test_doctor_portal_and_leave_management_rationale_116",
+      "test_doctor_portal_and_leave_management_rationale_143",
+      "test_doctor_portal_and_leave_management_rationale_170",
+      "test_doctor_portal_and_leave_management_rationale_199",
+      "test_doctor_portal_and_leave_management_rationale_254",
+      "test_doctor_portal_and_leave_management_rationale_56",
+      "test_doctor_portal_and_leave_management_rationale_83",
+      "test_doctor_portal_and_leave_management_setupclass",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_teardown",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_01_doctor_dashboard_overview_metrics",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_02_apply_doctor_leave_and_verify_slots_blocked",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_03_booking_blocked_during_doctor_leave",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_04_availability_auto_restored_after_leave_window",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_05_cancel_doctor_leave_restores_availability",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_06_token_number_generation_and_queue_workflow",
+      "test_doctor_portal_and_leave_management_testdoctorportalandleavemanagement_test_07_hospital_and_clinic_kpis_include_doctors_on_leave"
+    ],
+    "10": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_customer_redesign_workflows_py",
+      "test_customer_redesign_workflows_rationale_132",
+      "test_customer_redesign_workflows_rationale_21",
+      "test_customer_redesign_workflows_rationale_40",
+      "test_customer_redesign_workflows_rationale_59",
+      "test_customer_redesign_workflows_rationale_73",
+      "test_customer_redesign_workflows_rationale_87",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_setup",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_test_01_search_fever_for_hospitals",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_test_02_search_cough_for_clinics",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_test_03_hospital_doctors_isolation",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_test_04_clinic_doctors_isolation",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_test_05_appointment_booking_and_unique_id",
+      "test_customer_redesign_workflows_testcustomerredesignworkflows_test_06_pharmacy_excluded_from_customer_discovery"
+    ],
+    "11": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_allconnect_booking_qr_workflows_py",
+      "test_allconnect_booking_qr_workflows_rationale_118",
+      "test_allconnect_booking_qr_workflows_rationale_158",
+      "test_allconnect_booking_qr_workflows_rationale_31",
+      "test_allconnect_booking_qr_workflows_rationale_51",
+      "test_allconnect_booking_qr_workflows_rationale_80",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows_setup",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows_test_01_search_redirection_clinic_and_hospital_isolation",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows_test_02_provider_specific_offers_isolation",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows_test_03_appointment_schedule_daily_slots_and_pricing_quote",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows_test_04_appointment_capacity_and_collision_prevention",
+      "test_allconnect_booking_qr_workflows_testallconnectbookingandqrworkflows_test_05_digital_id_qr_token_generation_and_secure_verification"
+    ],
+    "12": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_doctor_portal_improvements_py",
+      "test_doctor_portal_improvements_rationale_22",
+      "test_doctor_portal_improvements_rationale_33",
+      "test_doctor_portal_improvements_rationale_40",
+      "test_doctor_portal_improvements_rationale_80",
+      "test_doctor_portal_improvements_rationale_90",
+      "test_doctor_portal_improvements_setupclass",
+      "test_doctor_portal_improvements_testdoctorportalimprovements",
+      "test_doctor_portal_improvements_testdoctorportalimprovements_test_01_search_patients_endpoint",
+      "test_doctor_portal_improvements_testdoctorportalimprovements_test_02_search_patients_by_id",
+      "test_doctor_portal_improvements_testdoctorportalimprovements_test_03_create_prescription_with_instructions_and_quantities",
+      "test_doctor_portal_improvements_testdoctorportalimprovements_test_04_doctor_profile_and_availability",
+      "test_doctor_portal_improvements_testdoctorportalimprovements_test_05_prescription_with_clinical_id_tests_and_recommendations"
+    ],
+    "13": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_my_doctors_and_appointments_py",
+      "test_my_doctors_and_appointments_rationale_146",
+      "test_my_doctors_and_appointments_rationale_44",
+      "test_my_doctors_and_appointments_rationale_64",
+      "test_my_doctors_and_appointments_rationale_89",
+      "test_my_doctors_and_appointments_setupclass",
+      "test_my_doctors_and_appointments_testmydoctorsandappointments",
+      "test_my_doctors_and_appointments_testmydoctorsandappointments_teardown",
+      "test_my_doctors_and_appointments_testmydoctorsandappointments_test_01_get_my_doctors_endpoint",
+      "test_my_doctors_and_appointments_testmydoctorsandappointments_test_02_doctor_on_leave_displays_unavailable_status",
+      "test_my_doctors_and_appointments_testmydoctorsandappointments_test_03_reschedule_appointment_success_and_leave_blocking",
+      "test_my_doctors_and_appointments_testmydoctorsandappointments_test_04_cancel_appointment_endpoint"
+    ],
+    "14": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_book_opd_journey_py",
+      "test_book_opd_journey_rationale_1",
+      "test_book_opd_journey_test_journey_1_symptom_search_and_booking",
+      "test_book_opd_journey_test_journey_2_hospital_discovery_and_booking",
+      "test_book_opd_journey_test_journey_3_surgery_procedure_enquiry",
+      "test_book_opd_journey_test_journey_4_direct_patient_profile",
+      "test_book_opd_journey_test_journey_5_hospital_doctor_management",
+      "test_book_opd_journey_test_journey_6_billing_and_consultation_collection",
+      "test_book_opd_journey_test_journey_7_clinic_operations_and_daily_collection",
+      "test_book_opd_journey_test_non_diagnostic_disclaimers"
+    ],
+    "15": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_patient_dashboard_privacy_and_navigation_py",
+      "test_patient_dashboard_privacy_and_navigation_rationale_17",
+      "test_patient_dashboard_privacy_and_navigation_rationale_48",
+      "test_patient_dashboard_privacy_and_navigation_rationale_60",
+      "test_patient_dashboard_privacy_and_navigation_setupclass",
+      "test_patient_dashboard_privacy_and_navigation_testpatientdashboardprivacyandnavigation",
+      "test_patient_dashboard_privacy_and_navigation_testpatientdashboardprivacyandnavigation_test_01_qr_token_privacy_returns_only_name_and_health_id",
+      "test_patient_dashboard_privacy_and_navigation_testpatientdashboardprivacyandnavigation_test_02_patient_associated_doctors_availability_and_no_finance_leak",
+      "test_patient_dashboard_privacy_and_navigation_testpatientdashboardprivacyandnavigation_test_03_patient_prescriptions_are_doctor_issued"
+    ],
+    "16": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_errorboundary_jsx",
+      "errorboundary_errorboundary",
+      "errorboundary_errorboundary_componentdidcatch",
+      "errorboundary_errorboundary_constructor",
+      "errorboundary_errorboundary_getderivedstatefromerror",
+      "errorboundary_errorboundary_render",
+      "errorboundary_witherrorboundary"
+    ],
+    "17": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_public_sw_js",
+      "sw_cache_name",
+      "sw_cachedresponse",
+      "sw_requesturl",
+      "sw_responsetocache",
+      "sw_shell_assets"
+    ],
+    "18": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_registrationdocumentssection_jsx",
+      "registrationdocumentssection_allowed_exts",
+      "registrationdocumentssection_common_doc_names",
+      "registrationdocumentssection_max_doc_bytes",
+      "registrationdocumentssection_max_docs_count",
+      "registrationdocumentssection_registrationdocumentssection"
+    ],
+    "19": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_registration_automation_py",
+      "test_registration_automation_create_valid_dummy_image",
+      "test_registration_automation_rationale_1",
+      "test_registration_automation_rationale_41",
+      "test_registration_automation_test_registration_automation"
+    ],
+    "20": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_clinicmanagement_clinicslistpage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_clinicslistpage_jsx",
+      "clinicslistpage_calculatedistance",
+      "clinicslistpage_clinicslistpage",
+      "clinicslistpage_symptom_clinic_synonyms"
+    ],
+    "21": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_main_py",
+      "main_api_status",
+      "main_root",
+      "main_serve_spa"
+    ],
+    "22": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_interactivelocationpicker_jsx",
+      "interactivelocationpicker_createleafletpinicon",
+      "interactivelocationpicker_interactivelocationpicker",
+      "interactivelocationpicker_resolvelocalityfromcoords"
+    ],
+    "23": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_logouploadcontrol_jsx",
+      "logouploadcontrol_allowed_logo_types",
+      "logouploadcontrol_logouploadcontrol",
+      "logouploadcontrol_max_logo_bytes"
+    ],
+    "24": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_offerspage_jsx",
+      "offerspage_getofferbanner",
+      "offerspage_offer_category_banners",
+      "offerspage_offerspage"
+    ],
+    "25": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_hospitalmanagement_hospitalslistpage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_hospitalslistpage_jsx",
+      "hospitalslistpage_hospitalslistpage",
+      "hospitalslistpage_symptom_dept_synonyms"
+    ],
+    "26": [
+      "api_api",
+      "api_api_base",
+      "api_request",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_services_api_js"
+    ],
+    "27": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_location_patient_hospital_redesign_py",
+      "test_location_patient_hospital_redesign_rationale_1",
+      "test_location_patient_hospital_redesign_test_suite"
+    ],
+    "28": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_hospitalmanagement_hospitaldetailpage_jsx",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_hospitaldetailpage_jsx",
+      "hospitaldetailpage_hospitaldetailpage"
+    ],
+    "29": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_landingpage_jsx",
+      "landingpage_calculatedistance",
+      "landingpage_landingpage"
+    ],
+    "30": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_utils_symptommapper_js",
+      "symptommapper_matchesdoctorquery",
+      "symptommapper_symptom_speciality_map"
+    ],
+    "31": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_flows_py",
+      "test_flows_run_tests"
+    ],
+    "32": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_wsgi_py",
+      "wsgi_application"
+    ],
+    "33": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_consentmodal_jsx",
+      "consentmodal_consentmodal"
+    ],
+    "34": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_documentuploadcontrol_jsx",
+      "documentuploadcontrol_documentuploadcontrol"
+    ],
+    "35": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_healthidcardmodal_jsx",
+      "healthidcardmodal_healthidcardmodal"
+    ],
+    "36": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_pagination_jsx",
+      "pagination_pagination"
+    ],
+    "37": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_prescriptionuploadmodal_jsx",
+      "prescriptionuploadmodal_prescriptionuploadmodal"
+    ],
+    "38": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_procedureenquirymodal_jsx",
+      "procedureenquirymodal_procedureenquirymodal"
+    ],
+    "39": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_patient_patientbottomnav_jsx",
+      "patientbottomnav_patientbottomnav"
+    ],
+    "40": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_components_patient_patientsubnav_jsx",
+      "patientsubnav_patientsubnav"
+    ],
+    "41": [
+      "bookopdpage_bookopdpage",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_bookopdpage_jsx"
+    ],
+    "42": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_clinicdetailpage_jsx",
+      "clinicdetailpage_clinicdetailpage"
+    ],
+    "43": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctordetailpage_jsx",
+      "doctordetailpage_doctordetailpage"
+    ],
+    "44": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_superadminoverview_jsx",
+      "superadminoverview_superadminoverview"
+    ],
+    "45": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_superadminrouter_jsx",
+      "superadminrouter_superadminrouter"
+    ],
+    "46": [
+      "billingrevenuepage_billingrevenuepage",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_billingrevenue_billingrevenuepage_jsx"
+    ],
+    "47": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_clinicmanagement_clinicregisterpage_jsx",
+      "clinicregisterpage_clinicregisterpage"
+    ],
+    "48": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_datamanagement_datamanagementpage_jsx",
+      "datamanagementpage_datamanagementpage"
+    ],
+    "49": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_doctormanagement_doctorregisterpage_jsx",
+      "doctorregisterpage_doctorregisterpage"
+    ],
+    "50": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_doctormanagement_doctorslistpage_jsx",
+      "doctorslistpage_doctorslistpage"
+    ],
+    "51": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_hospitalmanagement_hospitalapprovalspage_jsx",
+      "hospitalapprovalspage_hospitalapprovalspage"
+    ],
+    "52": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_hospitalmanagement_hospitalregisterpage_jsx",
+      "hospitalregisterpage_hospitalregisterpage"
+    ],
+    "53": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_hospitalmanagement_hospitalsubscriptionspage_jsx",
+      "hospitalsubscriptionspage_hospitalsubscriptionspage"
+    ],
+    "54": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_patientmanagement_patientslistpage_jsx",
+      "patientslistpage_patientslistpage"
+    ],
+    "55": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_pharmacymanagement_pharmacieslistpage_jsx",
+      "pharmacieslistpage_pharmacieslistpage"
+    ],
+    "56": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_pharmacymanagement_pharmacyregisterpage_jsx",
+      "pharmacyregisterpage_pharmacyregisterpage"
+    ],
+    "57": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_promotionsmanagement_promotionsmanagerpage_jsx",
+      "promotionsmanagerpage_promotionsmanagerpage"
+    ],
+    "58": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_subscriptionplans_subscriptionplanspage_jsx",
+      "subscriptionplanspage_subscriptionplanspage"
+    ],
+    "59": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_admin_unifiedregistration_unifiedorgregisterpage_jsx",
+      "unifiedorgregisterpage_unifiedorgregisterpage"
+    ],
+    "60": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_clinic_clinicdashboard_jsx",
+      "clinicdashboard_clinicdashboard"
+    ],
+    "61": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorappointmentstab_jsx",
+      "doctorappointmentstab_doctorappointmentstab"
+    ],
+    "62": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctoravailabilitytab_jsx",
+      "doctoravailabilitytab_doctoravailabilitytab"
+    ],
+    "63": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorhistorytab_jsx",
+      "doctorhistorytab_doctorhistorytab"
+    ],
+    "64": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorleavetab_jsx",
+      "doctorleavetab_doctorleavetab"
+    ],
+    "65": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctornotificationstab_jsx",
+      "doctornotificationstab_doctornotificationstab"
+    ],
+    "66": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctoroverviewtab_jsx",
+      "doctoroverviewtab_doctoroverviewtab"
+    ],
+    "67": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorpatientstab_jsx",
+      "doctorpatientstab_doctorpatientstab"
+    ],
+    "68": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorprescriptionstab_jsx",
+      "doctorprescriptionstab_doctorprescriptionstab"
+    ],
+    "69": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorprofiletab_jsx",
+      "doctorprofiletab_doctorprofiletab"
+    ],
+    "70": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_doctor_doctorrecordstab_jsx",
+      "doctorrecordstab_doctorrecordstab"
+    ],
+    "71": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_hospital_hospitaldashboard_jsx",
+      "hospitaldashboard_hospitaldashboard"
+    ],
+    "72": [
+      "appointmentstab_appointmentstab",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_appointmentstab_jsx"
+    ],
+    "73": [
+      "billingtab_billingtab",
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_billingtab_jsx"
+    ],
+    "74": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_doctorstab_jsx",
+      "doctorstab_doctorstab"
+    ],
+    "75": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_overviewtab_jsx",
+      "overviewtab_overviewtab"
+    ],
+    "76": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_patientstab_jsx",
+      "patientstab_patientstab"
+    ],
+    "77": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_profiledocumentstab_jsx",
+      "profiledocumentstab_profiledocumentstab"
+    ],
+    "78": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_promotionstab_jsx",
+      "promotionstab_promotionstab"
+    ],
+    "79": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_servicespackagestab_jsx",
+      "servicespackagestab_servicespackagestab"
+    ],
+    "80": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_settingstab_jsx",
+      "settingstab_settingstab"
+    ],
+    "81": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_subscriptiontab_jsx",
+      "subscriptiontab_subscriptiontab"
+    ],
+    "82": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_organization_types_js",
+      "types_org_types"
+    ],
+    "83": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_pages_patient_verifypatientpage_jsx",
+      "verifypatientpage_verifypatientpage"
+    ],
+    "84": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_config_py"
+    ],
+    "85": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_run_py"
+    ],
+    "86": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_complete_platform_security_data_py"
+    ],
+    "87": [
+      "c_antigravityyyyy_allconnect_all_connect_backend_test_final_update_py"
+    ],
+    "88": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_postcss_config_js"
+    ],
+    "89": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_tailwind_config_js"
+    ],
+    "90": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_vite_config_js"
+    ],
+    "91": [
+      "c_antigravityyyyy_allconnect_all_connect_frontend_src_main_jsx"
+    ]
+  },
+  "cohesion": {
+    "0": 0.05,
+    "1": 0.04,
+    "2": 0.07,
+    "3": 0.06,
+    "4": 0.1,
+    "5": 0.07,
+    "6": 0.12,
+    "7": 0.09,
+    "8": 0.16,
+    "9": 0.11,
+    "10": 0.13,
+    "11": 0.15,
+    "12": 0.15,
+    "13": 0.17,
+    "14": 0.2,
+    "15": 0.22,
+    "16": 0.29,
+    "17": 0.33,
+    "18": 0.33,
+    "19": 0.5,
+    "20": 0.4,
+    "21": 0.83,
+    "22": 0.5,
+    "23": 0.5,
+    "24": 0.67,
+    "25": 0.5,
+    "26": 0.5,
+    "27": 0.67,
+    "28": 0.67,
+    "29": 0.67,
+    "30": 0.67,
+    "31": 1.0,
+    "32": 1.0,
+    "33": 1.0,
+    "34": 1.0,
+    "35": 1.0,
+    "36": 1.0,
+    "37": 1.0,
+    "38": 1.0,
+    "39": 1.0,
+    "40": 1.0,
+    "41": 1.0,
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0,
+    "47": 1.0,
+    "48": 1.0,
+    "49": 1.0,
+    "50": 1.0,
+    "51": 1.0,
+    "52": 1.0,
+    "53": 1.0,
+    "54": 1.0,
+    "55": 1.0,
+    "56": 1.0,
+    "57": 1.0,
+    "58": 1.0,
+    "59": 1.0,
+    "60": 1.0,
+    "61": 1.0,
+    "62": 1.0,
+    "63": 1.0,
+    "64": 1.0,
+    "65": 1.0,
+    "66": 1.0,
+    "67": 1.0,
+    "68": 1.0,
+    "69": 1.0,
+    "70": 1.0,
+    "71": 1.0,
+    "72": 1.0,
+    "73": 1.0,
+    "74": 1.0,
+    "75": 1.0,
+    "76": 1.0,
+    "77": 1.0,
+    "78": 1.0,
+    "79": 1.0,
+    "80": 1.0,
+    "81": 1.0,
+    "82": 1.0,
+    "83": 1.0,
+    "84": 1.0,
+    "85": 1.0,
+    "86": 1.0,
+    "87": 1.0,
+    "88": 1.0,
+    "89": 1.0,
+    "90": 1.0,
+    "91": 1.0
+  },
+  "labels": {
+    "0": "Backend Routes: find_one()",
+    "1": "Admin UI: useAuth()",
+    "2": "Backend Routes: data_management.py",
+    "3": "Backend Routes: insert()",
+    "4": "Backend Routes: update()",
+    "5": "Backend Tests: TestDiscoveryAndProfileNavigation",
+    "6": "Backend Routes: create_access_token()",
+    "7": "Backend Tests: TestProfileAndStandardizedBooking",
+    "8": "Backend Routes: BaseModel",
+    "9": "Backend Tests: TestDoctorPortalAndLeaveManagement",
+    "10": "Backend Tests: TestCustomerRedesignWorkflows",
+    "11": "Backend Tests: TestAllConnectBookingAndQRWorkflows",
+    "12": "Backend Tests: TestDoctorPortalImprovements",
+    "13": "Backend Tests: TestMyDoctorsAndAppointments",
+    "14": "Backend Tests: test_book_opd_journey.py",
+    "15": "Backend Tests: TestPatientDashboardPrivacyAndNavigation",
+    "16": "Shared UI Components: ErrorBoundary",
+    "17": "sw.js",
+    "18": "Shared UI Components: RegistrationDocumentsSection.jsx",
+    "19": "Backend Tests: test_registration_automation.py",
+    "20": "Admin UI: ClinicsListPage.jsx",
+    "21": "main.py",
+    "22": "Shared UI Components: InteractiveLocationPicker.jsx",
+    "23": "Shared UI Components: LogoUploadControl.jsx",
+    "24": "Frontend Pages/API: OffersPage.jsx",
+    "25": "Admin UI: HospitalsListPage.jsx",
+    "26": "Frontend Pages/API: api.js",
+    "27": "Backend Tests: test_location_patient_hospital_redesign.py",
+    "28": "Admin UI: HospitalDetailPage()",
+    "29": "Frontend Pages/API: LandingPage.jsx",
+    "30": "Frontend Pages/API: symptomMapper.js",
+    "31": "Backend Tests: test_flows.py",
+    "32": "wsgi.py",
+    "33": "Shared UI Components: ConsentModal.jsx",
+    "34": "Shared UI Components: DocumentUploadControl.jsx",
+    "35": "Shared UI Components: HealthIdCardModal.jsx",
+    "36": "Shared UI Components: Pagination.jsx",
+    "37": "Shared UI Components: PrescriptionUploadModal.jsx",
+    "38": "Shared UI Components: ProcedureEnquiryModal.jsx",
+    "39": "Shared UI Components: PatientBottomNav.jsx",
+    "40": "Shared UI Components: PatientSubNav.jsx",
+    "41": "Frontend Pages/API: BookOpdPage()",
+    "42": "Frontend Pages/API: ClinicDetailPage.jsx",
+    "43": "Frontend Pages/API: DoctorDetailPage.jsx",
+    "44": "Admin UI: SuperAdminOverview.jsx",
+    "45": "Admin UI: SuperAdminRouter.jsx",
+    "46": "Admin UI: BillingRevenuePage()",
+    "47": "Admin UI: ClinicRegisterPage.jsx",
+    "48": "Admin UI: DataManagementPage.jsx",
+    "49": "Admin UI: DoctorRegisterPage.jsx",
+    "50": "Admin UI: DoctorsListPage.jsx",
+    "51": "Admin UI: HospitalApprovalsPage.jsx",
+    "52": "Admin UI: HospitalRegisterPage.jsx",
+    "53": "Admin UI: HospitalSubscriptionsPage.jsx",
+    "54": "Admin UI: PatientsListPage.jsx",
+    "55": "Admin UI: PharmaciesListPage.jsx",
+    "56": "Admin UI: PharmacyRegisterPage.jsx",
+    "57": "Admin UI: PromotionsManagerPage.jsx",
+    "58": "Admin UI: SubscriptionPlansPage.jsx",
+    "59": "Admin UI: UnifiedOrgRegisterPage.jsx",
+    "60": "Frontend Pages/API: ClinicDashboard.jsx",
+    "61": "Doctor UI: DoctorAppointmentsTab.jsx",
+    "62": "Doctor UI: DoctorAvailabilityTab.jsx",
+    "63": "Doctor UI: DoctorHistoryTab.jsx",
+    "64": "Doctor UI: DoctorLeaveTab.jsx",
+    "65": "Doctor UI: DoctorNotificationsTab.jsx",
+    "66": "Doctor UI: DoctorOverviewTab.jsx",
+    "67": "Doctor UI: DoctorPatientsTab.jsx",
+    "68": "Doctor UI: DoctorPrescriptionsTab.jsx",
+    "69": "Doctor UI: DoctorProfileTab.jsx",
+    "70": "Doctor UI: DoctorRecordsTab.jsx",
+    "71": "Frontend Pages/API: HospitalDashboard.jsx",
+    "72": "Organization UI: AppointmentsTab()",
+    "73": "Organization UI: BillingTab()",
+    "74": "Organization UI: DoctorsTab.jsx",
+    "75": "Organization UI: OverviewTab.jsx",
+    "76": "Organization UI: PatientsTab.jsx",
+    "77": "Organization UI: ProfileDocumentsTab.jsx",
+    "78": "Organization UI: PromotionsTab.jsx",
+    "79": "Organization UI: ServicesPackagesTab.jsx",
+    "80": "Organization UI: SettingsTab.jsx",
+    "81": "Organization UI: SubscriptionTab.jsx",
+    "82": "Organization UI: types.js",
+    "83": "Patient UI: VerifyPatientPage.jsx",
+    "84": "config.py",
+    "85": "run.py",
+    "86": "Backend Tests: test_complete_platform_security_data.py",
+    "87": "Backend Tests: test_final_update.py",
+    "88": "postcss.config.js",
+    "89": "tailwind.config.js",
+    "90": "vite.config.js",
+    "91": "Frontend Pages/API: main.jsx"
+  },
+  "gods": [
+    {
+      "id": "db_find_one",
+      "label": "find_one()",
+      "degree": 77
+    },
+    {
+      "id": "db_find_all",
+      "label": "find_all()",
+      "degree": 71
+    },
+    {
+      "id": "db_update",
+      "label": "update()",
+      "degree": 56
+    },
+    {
+      "id": "admin_log_audit_event",
+      "label": "log_audit_event()",
+      "degree": 39
+    },
+    {
+      "id": "db_insert",
+      "label": "insert()",
+      "degree": 28
+    },
+    {
+      "id": "authcontext_useauth",
+      "label": "useAuth()",
+      "degree": 24
+    },
+    {
+      "id": "doctors_normalize_doctor",
+      "label": "normalize_doctor()",
+      "degree": 16
+    },
+    {
+      "id": "test_discovery_and_profile_navigation_testdiscoveryandprofilenavigation",
+      "label": "TestDiscoveryAndProfileNavigation",
+      "degree": 15
+    },
+    {
+      "id": "test_profile_and_standardized_booking_testprofileandstandardizedbooking",
+      "label": "TestProfileAndStandardizedBooking",
+      "degree": 12
+    },
+    {
+      "id": "db_save_table",
+      "label": "save_table()",
+      "degree": 12
+    }
+  ],
+  "surprises": [
+    {
+      "source": "test_journey_6_billing_and_consultation_collection()",
+      "target": "find_all()",
+      "source_files": [
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\test_book_opd_journey.py",
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\database\\db.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities; peripheral node `test_journey_6_billing_and_consultation_collection()` unexpectedly reaches hub `find_all()`"
+    },
+    {
+      "source": "setUpClass()",
+      "target": "create_access_token()",
+      "source_files": [
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\test_targeted_bugfixes_and_features.py",
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\services\\auth_utils.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities; peripheral node `setUpClass()` unexpectedly reaches hub `create_access_token()`"
+    },
+    {
+      "source": "get_user_notifications()",
+      "target": "find_all()",
+      "source_files": [
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\routes\\notifications.py",
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\database\\db.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities; peripheral node `get_user_notifications()` unexpectedly reaches hub `find_all()`"
+    },
+    {
+      "source": "list_services()",
+      "target": "find_all()",
+      "source_files": [
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\routes\\services.py",
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\database\\db.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities; peripheral node `list_services()` unexpectedly reaches hub `find_all()`"
+    },
+    {
+      "source": "get_me()",
+      "target": "find_one()",
+      "source_files": [
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\routes\\auth.py",
+        "c:\\Antigravityyyyy\\allconnect\\all.connect\\backend\\database\\db.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities; peripheral node `get_me()` unexpectedly reaches hub `find_one()`"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `find_all()` connect `Backend Routes: find_one()` to `Backend Routes: data_management.py`, `Backend Routes: insert()`, `Backend Routes: update()`, `Backend Routes: create_access_token()`, `Backend Tests: TestCustomerRedesignWorkflows`, `Backend Tests: TestAllConnectBookingAndQRWorkflows`, `Backend Tests: test_book_opd_journey.py`?",
+      "why": "High betweenness centrality (0.095) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `update()` connect `Backend Routes: update()` to `Backend Routes: find_one()`, `Backend Routes: data_management.py`, `Backend Routes: insert()`, `Backend Routes: create_access_token()`, `Backend Tests: TestDoctorPortalAndLeaveManagement`, `Backend Tests: TestMyDoctorsAndAppointments`?",
+      "why": "High betweenness centrality (0.082) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `find_one()` connect `Backend Routes: find_one()` to `Backend Routes: data_management.py`, `Backend Routes: insert()`, `Backend Routes: update()`, `Backend Routes: create_access_token()`?",
+      "why": "High betweenness centrality (0.048) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 74 inferred relationships involving `find_one()` (e.g. with `update_organization_publishing()` and `override_organization_subscription()`) actually correct?",
+      "why": "`find_one()` has 74 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 69 inferred relationships involving `find_all()` (e.g. with `.test_04_appointment_capacity_and_collision_prevention()` and `test_journey_6_billing_and_consultation_collection()`) actually correct?",
+      "why": "`find_all()` has 69 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 53 inferred relationships involving `update()` (e.g. with `.tearDown()` and `test_hospital_clinic_upgrade()`) actually correct?",
+      "why": "`update()` has 53 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 20 inferred relationships involving `log_audit_event()` (e.g. with `find_all()` and `insert()`) actually correct?",
+      "why": "`log_audit_event()` has 20 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+flowchart TB
+    %% High-Level System Architecture - Existing Implemented Components Only
+    %% Proposed / unbuilt enhancements are strictly isolated in Proposed_Targets below.
+
+    subgraph Clients ["Client Tier (Browser / PWA)"]
+        PatientWeb["Patient Web & PWA Shell<br/>(React 18 + Service Worker public/sw.js)"]
+        ProviderWeb["Provider Portals (Desktop Web)<br/>(Hospital, Clinic, Doctor, Pharmacy, Super Admin)"]
+    end
+
+    subgraph FrontendApp ["Frontend SPA (frontend/src/)"]
+        Router["React Router v6 (App.jsx)<br/>Public + ProtectedDashboardLayout + PatientAppLayout"]
+        AuthCtx["AuthContext.jsx<br/>JWT & User State in localStorage"]
+        ApiClient["REST Client (services/api.js)<br/>Fetch + Bearer Header Injection"]
+        MapWidget["InteractiveLocationPicker.jsx<br/>Leaflet 1.9.4 + OpenStreetMap"]
+        ChartsUI["Recharts Analytics & QRCode.react<br/>Health ID QR & Dashboards"]
+        SymptomDict["Rule-Based symptomMapper.js<br/>Static Keyword Dictionary"]
+    end
+
+    subgraph ExternalMapServices ["External Map & Tile Services (Browser-Side)"]
+        OSMTiles["OpenStreetMap Tile Server<br/>tile.openstreetmap.org"]
+        Nominatim["Nominatim Reverse Geocoder<br/>nominatim.openstreetmap.org"]
+    end
+
+    subgraph BackendGateway ["Backend Application Server (backend/)"]
+        Entrypoints["Entrypoints: main.py / run.py<br/>(Uvicorn ASGI) | wsgi.py (a2wsgi)"]
+        Middleware["CORS Middleware (allow_origins=*)<br/>+ StaticFiles (/uploads, /assets) + SPA Catch-All"]
+        AuthService["JWT & Crypto (services/auth_utils.py)<br/>PBKDF2-HMAC-SHA256 + HS256 JWT (PyJWT/stdlib)"]
+        RouteLayer["15 FastAPI APIRouter Modules (137 Endpoints)<br/>auth, patients, hospitals, clinics, doctors,<br/>appointments, prescriptions, pharmacies, orders,<br/>offers, subscriptions, notifications, services,<br/>admin, data_management"]
+        BackupSvc["Backup Service (services/backup_service.py)<br/>SHA-256 Verified Snapshots + 7-Day Retention"]
+    end
+
+    subgraph StorageLayer ["Local Persistence & File Storage (Disk)"]
+        DBLayer["JSON Repository (database/db.py)<br/>Per-Table threading.Lock + .tmp os.replace"]
+        JSONTables["18 JSON Entity Tables<br/>(backend/database/*.json)"]
+        SeedEngine["Startup Seeder (database/seed.py)<br/>seed_database(force=False)"]
+        UploadDirs["Media Uploads (backend/uploads/)<br/>prescriptions, reports, logos, ads"]
+        SecureDocs["Accreditation Vault (backend/secure_documents/)<br/>82 PDF/Image Files (Magic-Byte Checked)"]
+        BackupDirs["Snapshot Archive (backend/backups/)<br/>21 Timestamped Backup Folders"]
+    end
+
+    subgraph Proposed_Targets ["PROPOSED / UNBUILT FUTURE IMPROVEMENTS (NOT IMPLEMENTED IN CODE)"]
+        direction LR
+        PropDB["PostgreSQL 16 + SQLAlchemy<br/>(Planned Phase 13)"]
+        PropOCR["Cloud OCR (Document AI / Textract)<br/>(Planned Phase 14)"]
+        PropPay["Payment Gateway (Razorpay / Cashfree)<br/>(Planned Phase 14)"]
+        PropWS["WebSockets Live Queue<br/>(Planned)"]
+        PropDeploy["Docker + Gunicorn + Nginx + CI/CD<br/>(Documented in docs/21, Missing in Repo)"]
+    end
+
+    PatientWeb --> Router
+    ProviderWeb --> Router
+    Router --> AuthCtx
+    Router --> ApiClient
+    Router --> MapWidget
+    Router --> ChartsUI
+    Router --> SymptomDict
+
+    MapWidget -->|"Tile & Reverse Geocode HTTPS"| OSMTiles
+    MapWidget -->|"Reverse Geocode HTTPS"| Nominatim
+
+    ApiClient -->|"HTTP/JSON /api/* (Vite Proxy :5173 -> :8000 in Dev)"| Entrypoints
+    Entrypoints --> Middleware
+    Middleware --> RouteLayer
+    RouteLayer --> AuthService
+    RouteLayer --> BackupSvc
+    RouteLayer --> DBLayer
+    RouteLayer --> UploadDirs
+    RouteLayer --> SecureDocs
+    BackupSvc --> JSONTables
+    BackupSvc --> BackupDirs
+    DBLayer --> JSONTables
+    SeedEngine -->|"Startup Import Seed"| JSONTables
+
+    JSONTables -.->|"Future Migration Target"| PropDB
+    RouteLayer -.->|"Currently Simulated / Placeholder"| PropOCR
+    RouteLayer -.->|"Currently Escrow Label Only"| PropPay
+    RouteLayer -.->|"Currently REST Polling"| PropWS
+    Entrypoints -.->|"Unbuilt Production Packaging"| PropDeploy

@@ -1,0 +1,54 @@
+sequenceDiagram
+    autonumber
+    actor User as Client / User
+    participant API as FastAPI Auth & Admin Router
+    participant Auth as auth_utils (PBKDF2 + JWT)
+    participant DB as JSON Repository (db.py)
+    actor Admin as Super Admin
+
+    Note over User,DB: 1. Patient Self-Registration & Login (routes/auth.py)
+    User->>API: POST /api/auth/register-patient (PatientRegisterRequest)
+    API->>DB: find_one("users", email/username)
+    alt Email already exists
+        API-->>User: 400 Bad Request
+    else New patient
+        API->>Auth: hash_password(password) [PBKDF2-HMAC-SHA256, 100k]
+        API->>DB: insert("users", usr-patient-XX)
+        API->>DB: insert("patients", PAT-2026-XXXXXX / HC-2026-XXXXXX)
+        API->>DB: insert("notifications", welcome alert)
+        API->>Auth: create_access_token(sub, role, entity_id)
+        API-->>User: 200 OK {access_token, patient_id, health_id, user}
+    end
+
+    Note over User,DB: 2. Login with In-Memory Brute-Force Guard (routes/auth.py)
+    User->>API: POST /api/auth/login (LoginRequest)
+    API->>API: check_login_rate_limit(username_key) [max 5 / 900s]
+    alt >= 5 failures in 15 mins
+        API-->>User: 429 Too Many Requests
+    else Within limit
+        API->>DB: find_one("users", username/email)
+        API->>Auth: verify_password(plain, hashed_password)
+        alt Invalid user or password
+            API->>API: record_failed_login(key)
+            API->>DB: insert("audit_logs", LOGIN_FAILED)
+            API-->>User: 401 Unauthorized
+        else Valid & is_active
+            API->>API: clear_failed_logins(key)
+            API->>DB: insert("audit_logs", LOGIN_SUCCESS)
+            API->>Auth: create_access_token(payload)
+            API-->>User: 200 OK {access_token, token_type, user}
+        end
+    end
+
+    Note over User,Admin: 3. Organization Registration & Super Admin Approval
+    User->>API: POST /api/auth/register-organization (OrgRegisterRequest)
+    API->>DB: insert("hospitals"|"clinics", verification="under_review", publishing="unpublished")
+    API->>DB: insert("users", role=hospital|clinic)
+    API->>DB: insert("notifications", target="usr-admin-01")
+    API-->>User: 200 OK {organization_id, verification_status: "under_review"}
+
+    Admin->>API: PUT /api/admin/organizations/{org_id}/review (Bearer super_admin)
+    API->>API: check_super_admin()
+    API->>DB: update(table, org_id, verification="verified", publishing="published")
+    API->>DB: insert("audit_logs", ORGANIZATION_APPROVED)
+    API-->>Admin: 200 OK {organization}

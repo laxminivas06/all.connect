@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    actor Patient as Patient
+    participant ApptAPI as Appointments Router
+    participant DocAPI as Doctors Router
+    participant PatAPI as Patients Router
+    participant RxAPI as Prescriptions Router
+    participant DB as JSON Repository (db.py)
+    actor Doctor as Doctor / Provider
+
+    Note over Patient,DB: 1. Slot Discovery & OPD Appointment Booking
+    Patient->>DocAPI: GET /api/doctors/{doctor_id}/daily-slots?date=YYYY-MM-DD
+    DocAPI->>DB: find_one("doctors", doctor_id) & find_all("appointments")
+    DocAPI-->>Patient: 200 OK {slots, day_status, is_on_leave}
+
+    Patient->>ApptAPI: POST /api/appointments/pricing-quote (AppointmentPricingQuoteRequest)
+    ApptAPI-->>Patient: 200 OK {consultation_fee, total_payable, currency: "INR"}
+
+    Patient->>ApptAPI: POST /api/appointments/book (Bearer, AppointmentCreateRequest)
+    ApptAPI->>DB: find_one("doctors") & check leave / weekday / capacity
+    ApptAPI->>DB: find_one("appointments", doctor_id+date+time not Cancelled)
+    alt Slot taken or capacity reached or org unverified
+        ApptAPI-->>Patient: 400 Bad Request
+    else Slot available
+        ApptAPI->>DB: insert("appointments", APT-2026-XXXXXX, token T-XX)
+        ApptAPI->>DB: update("patients", permitted_organizations += org_id)
+        ApptAPI->>DB: insert("notifications", patient & org alerts)
+        ApptAPI-->>Patient: 200 OK {appointment}
+    end
+
+    Note over Patient,Doctor: 2. Digital Health ID QR Token & Verification
+    Patient->>PatAPI: GET /api/patients/me/qr-token (Bearer patient)
+    PatAPI->>DB: update("patients", qr_token=secrets.token_urlsafe(32), status="ACTIVE")
+    PatAPI-->>Patient: 200 OK {qr_token, verification_path}
+
+    Doctor->>PatAPI: GET /api/patients/verify-card?token=... (Optional Bearer)
+    PatAPI->>DB: find_one("patients", qr_token==token, status=="ACTIVE")
+    alt Unauthenticated public scanner
+        PatAPI-->>Doctor: 200 OK {is_safe_public_view: true, health_id, patient_name}
+    else Authorized provider with consent
+        PatAPI->>DB: insert("audit_logs", PATIENT_EHR_QR_VERIFIED_AND_ACCESSED)
+        PatAPI->>DB: find_all("prescriptions", "medical_records", "appointments")
+        PatAPI-->>Doctor: 200 OK {authorized_access: true, clinical history}
+    else Authorized provider without consent
+        PatAPI-->>Doctor: 200 OK {authorized_access: false, consent_status: "RESTRICTED"}
+    end
+
+    Note over Doctor,DB: 3. Consultation Status & Digital Prescription Issuance
+    Doctor->>ApptAPI: PUT /api/appointments/{id}/status (Bearer, status="In Consultation")
+    ApptAPI->>DB: update("appointments", status) & insert("notifications")
+    Doctor->>RxAPI: POST /api/prescriptions/create (Bearer doctor/org/admin, PrescriptionCreateRequest)
+    RxAPI->>DB: insert("prescriptions", PRE-2026-XXXXXX)
+    RxAPI->>DB: insert("medical_records", REC-PRE-2026-XXXXXX)
+    RxAPI->>DB: update("appointments", appointment_id, status="Completed")
+    RxAPI->>DB: insert("notifications", patient alert)
+    RxAPI-->>Doctor: 200 OK {prescription}

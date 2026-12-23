@@ -1,0 +1,53 @@
+sequenceDiagram
+    autonumber
+    actor OrgAdmin as Org Admin (Hospital/Clinic/Pharmacy)
+    actor SuperAdmin as Super Admin
+    participant SubAPI as Subscriptions Router
+    participant OffAPI as Offers Router
+    participant AdmAPI as Admin Router
+    participant DataAPI as Data Management Router
+    participant BackupSvc as Backup Service
+    participant DB as JSON Repository (db.py)
+
+    Note over OrgAdmin,DB: 1. SaaS Subscription & Super Admin Override
+    OrgAdmin->>SubAPI: GET /api/subscriptions/current (Bearer)
+    SubAPI->>DB: find_one("subscriptions") & count("doctors")
+    SubAPI-->>OrgAdmin: 200 OK {subscription, doctors_utilized}
+
+    OrgAdmin->>SubAPI: POST /api/subscriptions/subscribe (Bearer, SubscriptionAssignRequest)
+    SubAPI->>DB: find_one("plans") & upsert("subscriptions") & update(org)
+    SubAPI-->>OrgAdmin: 200 OK {subscription}
+
+    SuperAdmin->>AdmAPI: PUT /api/admin/organizations/{org_id}/subscription-override
+    AdmAPI->>AdmAPI: check_super_admin()
+    AdmAPI->>DB: update(org) & upsert("subscriptions")
+    AdmAPI-->>SuperAdmin: 200 OK {subscription}
+
+    Note over OrgAdmin,DB: 2. Promotions Publishing & Moderation
+    OrgAdmin->>OffAPI: POST /api/offers/create (Bearer provider, OfferCreateRequest)
+    OffAPI->>DB: insert("offers", workflow_status="published")
+    OffAPI->>DB: insert("notifications", super_admin & patient broadcast)
+    OffAPI-->>OrgAdmin: 200 OK {offer}
+
+    SuperAdmin->>AdmAPI: PUT /api/admin/advertisements/{offer_id}/moderate?action=suspend
+    AdmAPI->>AdmAPI: check_super_admin()
+    AdmAPI->>DB: update("offers", workflow_status="expired")
+    AdmAPI->>DB: insert("audit_logs", CAMPAIGN_SUSPEND)
+    AdmAPI-->>SuperAdmin: 200 OK {offer}
+
+    Note over SuperAdmin,DB: 3. Backup, SHA-256 Verification & Restore Governance
+    SuperAdmin->>DataAPI: POST /api/admin/data-management/backups/create (Bearer super_admin)
+    DataAPI->>BackupSvc: create_database_backup(label, actor)
+    BackupSvc->>DB: Copy all 18 *.json -> backups/backup_TS_label/
+    BackupSvc->>BackupSvc: Compute & verify SHA-256 per table -> manifest.json
+    BackupSvc->>BackupSvc: enforce_rolling_retention(7 days, keep >=1)
+    DataAPI->>DB: insert("audit_logs", DATABASE_BACKUP_CREATED)
+    DataAPI-->>SuperAdmin: 200 OK {backup manifest}
+
+    SuperAdmin->>DataAPI: POST /api/admin/data-management/backups/{backup_id}/restore
+    DataAPI->>BackupSvc: restore_database_backup(backup_id, actor)
+    BackupSvc->>BackupSvc: verify_backup_integrity(backup_id)
+    BackupSvc->>BackupSvc: create_database_backup(label="pre_restore_safety")
+    BackupSvc->>DB: shutil.copy2(*.json) -> backend/database/
+    DataAPI->>DB: insert("audit_logs", DATABASE_RESTORED)
+    DataAPI-->>SuperAdmin: 200 OK {status: "success", safety_snapshot_id}

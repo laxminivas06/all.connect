@@ -1,0 +1,197 @@
+erDiagram
+    USERS {
+        string id PK "usr-*"
+        string username UK
+        string email UK
+        string role
+        string hashed_password
+        string organization_id FK "nullable"
+        string entity_id FK "nullable"
+        boolean is_active
+    }
+    PATIENTS {
+        string id PK "PAT-2026-NNNNNN"
+        string patient_id UK
+        string health_id UK "HC-2026-NNNNNN"
+        string user_id FK "nullable -> USERS.id"
+        string full_name
+        string mobile
+        string blood_group
+        string qr_token "optional"
+        array permitted_organizations "org IDs"
+    }
+    HOSPITALS {
+        string id PK "hosp-NNN"
+        string name
+        string organization_type
+        string area
+        string verification_status
+        string publishing_status
+        string subscription_plan
+        string subscription_status
+    }
+    CLINICS {
+        string id PK "clinic-NNN"
+        string name
+        string organization_type
+        string area
+        string verification_status
+        string publishing_status
+        string subscription_plan
+        string subscription_status
+    }
+    DOCTORS {
+        string id PK "doc-NNN"
+        string name "or full_name"
+        string specialization "or specialty"
+        string organization_id FK "or hospital_id"
+        float consultation_fee
+        boolean is_active
+        boolean is_on_leave
+    }
+    PHARMACIES {
+        string id PK "pharm-NNN"
+        string name
+        string license_number
+        string area
+        string verification_status
+        boolean home_delivery
+        boolean is_active
+    }
+    APPOINTMENTS {
+        string id PK "APT-2026-NNNNNN"
+        string patient_id FK
+        string doctor_id FK
+        string organization_id FK "nullable"
+        string appointment_date
+        string appointment_time
+        string status
+        float consultation_fee
+    }
+    PRESCRIPTIONS {
+        string id PK "PRE-2026-NNNNNN"
+        string patient_id FK
+        string doctor_id FK "nullable"
+        string appointment_id FK "nullable"
+        string organization_id FK "nullable"
+        string diagnosis
+        array medicines
+        string type "digital|uploaded_ocr"
+    }
+    MEDICAL_RECORDS {
+        string id PK "rec-NNN|REC-PRE-*"
+        string patient_id FK
+        string prescription_id FK "nullable"
+        string record_type
+        string title
+        string file_url "nullable"
+    }
+    ORDERS {
+        string id PK "MED-2026-NNNNNN"
+        string patient_id FK
+        string pharmacy_id FK
+        string prescription_id FK "nullable"
+        float total_amount
+        string fulfillment_type
+        string pickup_code
+        string status
+    }
+    SAMPLE_MEDICINES {
+        string id PK "med-NN"
+        string name
+        string generic_name
+        string category
+        float unit_price
+        boolean requires_prescription
+    }
+    OFFERS {
+        string id PK "off-NNN"
+        string organization_id FK
+        string organization_type
+        string title
+        float original_price
+        float discounted_price
+        string workflow_status
+    }
+    SERVICES {
+        string id PK "srv-NNN"
+        string organization_id FK
+        string associated_doctor_id FK "nullable"
+        string name
+        float consultation_fee
+        boolean is_active
+    }
+    ENQUIRIES {
+        string id PK "ENQ-2026-NNNNNN"
+        string organization_id FK
+        string doctor_id FK "nullable"
+        string procedure_name
+        string patient_name
+        string status
+    }
+    PLANS {
+        string id PK "plan-*"
+        string name
+        string type
+        int monthly_price
+        int annual_price
+        int doctor_limit
+    }
+    SUBSCRIPTIONS {
+        string id PK "sub-*"
+        string organization_id FK
+        string plan_id FK "mismatched IDs"
+        string billing_cycle
+        float amount_paid
+        string status
+    }
+    NOTIFICATIONS {
+        string id PK "notif-*"
+        string user_id FK "nullable"
+        string organization_id FK "nullable"
+        string role
+        string type
+        boolean is_read
+    }
+    AUDIT_LOGS {
+        string id PK "aud-*"
+        string timestamp
+        string actor
+        string action
+        string target
+        string category
+        string severity
+    }
+
+    USERS ||--o| PATIENTS : "user_id / entity_id"
+    USERS ||--o| DOCTORS : "entity_id"
+    USERS ||--o| HOSPITALS : "organization_id"
+    USERS ||--o| CLINICS : "organization_id"
+    USERS ||--o| PHARMACIES : "entity_id"
+    HOSPITALS ||--o{ DOCTORS : "organization_id"
+    CLINICS ||--o{ DOCTORS : "organization_id"
+    PATIENTS ||--o{ APPOINTMENTS : "patient_id"
+    DOCTORS ||--o{ APPOINTMENTS : "doctor_id"
+    HOSPITALS ||--o{ APPOINTMENTS : "organization_id"
+    CLINICS ||--o{ APPOINTMENTS : "organization_id"
+    PATIENTS ||--o{ PRESCRIPTIONS : "patient_id"
+    DOCTORS ||--o{ PRESCRIPTIONS : "doctor_id"
+    APPOINTMENTS ||--o{ PRESCRIPTIONS : "appointment_id"
+    PATIENTS ||--o{ MEDICAL_RECORDS : "patient_id"
+    PRESCRIPTIONS ||--o{ MEDICAL_RECORDS : "prescription_id"
+    PATIENTS ||--o{ ORDERS : "patient_id"
+    PHARMACIES ||--o{ ORDERS : "pharmacy_id"
+    PRESCRIPTIONS ||--o{ ORDERS : "prescription_id"
+    ORDERS }o..o{ SAMPLE_MEDICINES : "priced_via_name_match"
+    HOSPITALS ||--o{ OFFERS : "organization_id"
+    CLINICS ||--o{ OFFERS : "organization_id"
+    HOSPITALS ||--o{ SERVICES : "organization_id"
+    CLINICS ||--o{ SERVICES : "organization_id"
+    DOCTORS ||--o{ SERVICES : "associated_doctor_id"
+    HOSPITALS ||--o{ ENQUIRIES : "organization_id"
+    CLINICS ||--o{ ENQUIRIES : "organization_id"
+    HOSPITALS ||--o{ SUBSCRIPTIONS : "organization_id"
+    CLINICS ||--o{ SUBSCRIPTIONS : "organization_id"
+    PHARMACIES ||--o{ SUBSCRIPTIONS : "organization_id"
+    PLANS ||--o{ SUBSCRIPTIONS : "plan_id (unlinked)"
+    USERS ||--o{ NOTIFICATIONS : "user_id"
